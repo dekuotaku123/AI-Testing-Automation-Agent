@@ -8,7 +8,6 @@ import ThemeToggle from "@/components/site/ThemeToggle";
 
 const LINKS = [
   { href: "/workspace", label: "Workspace" },
-  { href: "/pricing", label: "Pricing" },
   { href: "https://github.com/dekuotaku123/AI-Testing-Automation-Agent/issues", label: "Support" },
 ];
 

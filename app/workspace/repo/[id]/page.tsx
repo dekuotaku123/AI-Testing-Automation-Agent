@@ -123,12 +123,7 @@ export default function RepoPage() {
         </div>
         {error && (
           <p className="border-t border-rule px-5 py-3 text-[14px] text-vermilion">
-            {error}{" "}
-            {error.includes("credits") && (
-              <Link href="/pricing" className="underline underline-offset-4">
-                Buy credits
-              </Link>
-            )}
+            {error}
           </p>
         )}
       </Panel>

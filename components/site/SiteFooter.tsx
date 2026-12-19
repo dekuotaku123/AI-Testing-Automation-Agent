@@ -7,7 +7,7 @@ const COLUMNS = [
     title: "Product",
     links: [
       { href: "/workspace", label: "Workspace" },
-      { href: "/pricing", label: "Pricing" },
+      { href: "/#credits", label: "Credits" },
       { href: "/#workbench", label: "Workbench" },
     ],
   },

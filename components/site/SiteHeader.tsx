@@ -11,7 +11,7 @@ const LANDING_LINKS: NavLink[] = [
   { href: "/#workbench", label: "Workbench" },
   { href: "/#architecture", label: "Architecture" },
   { href: "/#frameworks", label: "Frameworks" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/#credits", label: "Credits" },
 ];
 
 /**

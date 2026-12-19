@@ -16,6 +16,7 @@ export const users = pgTable("users", {
   // Clerk's user id, so requests can find the user from the session token without calling Clerk's API.
   clerkId: text("clerk_id").unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  // Free allowance (FREE_CREDITS in lib/credits.ts); there is no way to buy more.
   credits: integer("credits").default(1000).notNull(),
   // GitHub OAuth token, stored server-side so background jobs can use it.
   githubToken: text("github_token"),
@@ -88,18 +89,6 @@ export const testRuns = pgTable("test_runs", {
   creditsUsed: integer("credits_used").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
-});
-
-export const payments = pgTable("payments", {
-  id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
-  // Razorpay order id; unique, so a payment is never credited twice.
-  orderId: text("order_id").notNull().unique(),
-  credits: integer("credits").notNull(),
-  // In the currency's smallest unit (paise for INR).
-  amount: integer("amount").notNull(),
-  currency: text("currency").default("INR").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export type User = typeof users.$inferSelect;

@@ -27,11 +27,10 @@ const ERRORS: Record<string, string> = {
 };
 
 function WorkspaceBody() {
-  const { userDetail, refreshUser } = useContext(UserDetailContext);
+  const { userDetail } = useContext(UserDetailContext);
   const [repos, setRepos] = useState<WorkspaceRepo[] | null>(null);
   const params = useSearchParams();
   const error = params.get("error");
-  const purchased = params.get("purchase") === "success";
   const connected = !!userDetail?.githubConnected;
 
   const loadRepos = useCallback(async () => {
@@ -47,14 +46,6 @@ function WorkspaceBody() {
   useEffect(() => {
     if (userDetail) loadRepos();
   }, [userDetail, loadRepos]);
-
-  useEffect(() => {
-    // Credits can land a moment after the redirect when the Razorpay webhook does the crediting.
-    if (purchased) {
-      const t = setTimeout(() => refreshUser?.(), 2000);
-      return () => clearTimeout(t);
-    }
-  }, [purchased, refreshUser]);
 
   const removeRepo = async (id: number) => {
     if (!confirm("Remove this repository and its run history from the workspace?")) return;
@@ -84,7 +75,6 @@ function WorkspaceBody() {
       />
 
       {error && <Notice tone="bad">{ERRORS[error] ?? "Something went wrong."}</Notice>}
-      {purchased && <Notice tone="good">Payment received. Your credits will appear in a moment.</Notice>}
 
       <Panel label={connected ? "Source — GitHub · connected" : "Source — GitHub · not connected"} className="mt-8">
         <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">

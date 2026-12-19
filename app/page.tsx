@@ -6,7 +6,7 @@ import Reveal from "@/components/site/Reveal";
 import HeroBlueprint from "@/components/landing/HeroBlueprint";
 import Workbench from "@/components/landing/Workbench";
 import Frameworks from "@/components/landing/Frameworks";
-import { CREDIT_PACKS, CREDITS_PER_RUN, formatPrice } from "@/lib/credits";
+import { CREDITS_PER_RUN, FREE_CREDITS } from "@/lib/credits";
 
 const SPECS = [
   { v: "4", k: "Stages per run" },
@@ -307,53 +307,49 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ------------------------------------------------------ 05 pricing */}
-      <section id="pricing" className="scroll-mt-14 border-t border-rule">
+      {/* ------------------------------------------------------ 05 credits */}
+      <section id="credits" className="scroll-mt-14 border-t border-rule">
         <div className="mx-auto max-w-[1320px] px-4 py-20 sm:px-8 sm:py-24">
           <SectionHead
             index="05"
-            label="Ledger"
+            label="Credits"
             title={
               <>
-                Pay per run. <span className="font-serif font-normal italic text-slate-ink">Or nothing.</span>
+                Free while in beta. <span className="font-serif font-normal italic text-slate-ink">No card needed.</span>
               </>
             }
-            note={`Hosted runs cost ${CREDITS_PER_RUN} credits, paid in rupees through Razorpay (UPI, cards, netbanking). Failed runs are refunded. Self-host with Ollama and it costs nothing at all.`}
+            note={`Every account starts with ${FREE_CREDITS.toLocaleString("en-US")} credits. A run costs ${CREDITS_PER_RUN}, and failed runs are refunded. Self-host with Ollama for unlimited runs.`}
           />
 
           <div className="mt-12 border-t border-rule-strong">
             <div className="hidden grid-cols-12 border-b border-rule py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-ink md:grid">
-              <span className="col-span-3">Pack</span>
+              <span className="col-span-3">Plan</span>
               <span className="col-span-3">Credits</span>
               <span className="col-span-3">Runs</span>
               <span className="col-span-3 text-right">Price</span>
             </div>
-            <div className="grid grid-cols-12 items-center gap-y-1 border-b border-rule py-5">
-              <span className="col-span-6 text-[22px] font-medium tracking-[-0.02em] md:col-span-3">Self-hosted</span>
-              <span className="col-span-6 text-right font-mono text-[13px] text-slate-ink md:col-span-3 md:text-left">Unlimited</span>
-              <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">Your GPU, your rules</span>
-              <span className="tabular col-span-6 text-right text-[26px] font-medium tracking-[-0.03em] md:col-span-3">{formatPrice(0)}</span>
-            </div>
-            {CREDIT_PACKS.map((p) => (
+            {[
+              {
+                name: "Hosted beta",
+                credits: FREE_CREDITS.toLocaleString("en-US"),
+                runs: `${FREE_CREDITS / CREDITS_PER_RUN} runs per account`,
+                href: "/workspace",
+              },
+              { name: "Self-hosted", credits: "Unlimited", runs: "Your GPU, your rules", href: "https://github.com/dekuotaku123/AI-Testing-Automation-Agent#readme" },
+            ].map((plan) => (
               <Link
-                key={p.id}
-                href="/pricing"
+                key={plan.name}
+                href={plan.href}
+                target={plan.href.startsWith("http") ? "_blank" : undefined}
                 className="group grid grid-cols-12 items-center gap-y-1 border-b border-rule py-5 transition-colors hover:bg-stone"
               >
-                <span className="col-span-6 flex items-center gap-3 text-[22px] font-medium tracking-[-0.02em] md:col-span-3">
-                  {p.name}
-                  {"popular" in p && p.popular && (
-                    <span className="border border-vermilion px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-vermilion">
-                      Most picked
-                    </span>
-                  )}
-                </span>
+                <span className="col-span-6 text-[22px] font-medium tracking-[-0.02em] md:col-span-3">{plan.name}</span>
                 <span className="tabular col-span-6 text-right font-mono text-[13px] text-slate-ink md:col-span-3 md:text-left">
-                  {p.credits.toLocaleString("en-US")}
+                  {plan.credits}
                 </span>
-                <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">{p.blurb}</span>
+                <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">{plan.runs}</span>
                 <span className="col-span-6 flex items-center justify-end gap-3 md:col-span-3">
-                  <span className="tabular text-[26px] font-medium tracking-[-0.03em]">{formatPrice(p.amount)}</span>
+                  <span className="text-[26px] font-medium tracking-[-0.03em]">Free</span>
                   <span className="text-slate-ink transition-transform group-hover:translate-x-0.5 group-hover:text-vermilion">
                     <Arrow />
                   </span>

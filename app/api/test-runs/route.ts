@@ -49,7 +49,7 @@ export async function POST(req: NextRequest) {
     .where(and(eq(users.id, user.id), gte(users.credits, CREDITS_PER_RUN)))
     .returning({ credits: users.credits });
   if (charged.length === 0) {
-    return NextResponse.json({ error: "Not enough credits. Buy more on the Pricing page." }, { status: 402 });
+    return NextResponse.json({ error: "You have used all your free credits." }, { status: 402 });
   }
 
   const [run] = await db
