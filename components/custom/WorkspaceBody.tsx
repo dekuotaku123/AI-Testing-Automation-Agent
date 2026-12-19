@@ -49,7 +49,7 @@ function WorkspaceBody() {
   }, [userDetail, loadRepos]);
 
   useEffect(() => {
-    // The Stripe webhook may land a moment after the redirect.
+    // Credits can land a moment after the redirect when the Razorpay webhook does the crediting.
     if (purchased) {
       const t = setTimeout(() => refreshUser?.(), 2000);
       return () => clearTimeout(t);

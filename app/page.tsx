@@ -6,7 +6,7 @@ import Reveal from "@/components/site/Reveal";
 import HeroBlueprint from "@/components/landing/HeroBlueprint";
 import Workbench from "@/components/landing/Workbench";
 import Frameworks from "@/components/landing/Frameworks";
-import { CREDIT_PACKS, CREDITS_PER_RUN } from "@/lib/credits";
+import { CREDIT_PACKS, CREDITS_PER_RUN, formatPrice } from "@/lib/credits";
 
 const SPECS = [
   { v: "4", k: "Stages per run" },
@@ -318,7 +318,7 @@ export default function Home() {
                 Pay per run. <span className="font-serif font-normal italic text-slate-ink">Or nothing.</span>
               </>
             }
-            note={`Hosted runs cost ${CREDITS_PER_RUN} credits and failed runs are refunded. Self-host with Ollama and it costs nothing at all.`}
+            note={`Hosted runs cost ${CREDITS_PER_RUN} credits, paid in rupees through Razorpay (UPI, cards, netbanking). Failed runs are refunded. Self-host with Ollama and it costs nothing at all.`}
           />
 
           <div className="mt-12 border-t border-rule-strong">
@@ -332,7 +332,7 @@ export default function Home() {
               <span className="col-span-6 text-[22px] font-medium tracking-[-0.02em] md:col-span-3">Self-hosted</span>
               <span className="col-span-6 text-right font-mono text-[13px] text-slate-ink md:col-span-3 md:text-left">Unlimited</span>
               <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">Your GPU, your rules</span>
-              <span className="tabular col-span-6 text-right text-[26px] font-medium tracking-[-0.03em] md:col-span-3">$0</span>
+              <span className="tabular col-span-6 text-right text-[26px] font-medium tracking-[-0.03em] md:col-span-3">{formatPrice(0)}</span>
             </div>
             {CREDIT_PACKS.map((p) => (
               <Link
@@ -353,7 +353,7 @@ export default function Home() {
                 </span>
                 <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">{p.blurb}</span>
                 <span className="col-span-6 flex items-center justify-end gap-3 md:col-span-3">
-                  <span className="tabular text-[26px] font-medium tracking-[-0.03em]">${p.amount / 100}</span>
+                  <span className="tabular text-[26px] font-medium tracking-[-0.03em]">{formatPrice(p.amount)}</span>
                   <span className="text-slate-ink transition-transform group-hover:translate-x-0.5 group-hover:text-vermilion">
                     <Arrow />
                   </span>

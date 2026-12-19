@@ -93,9 +93,12 @@ export const testRuns = pgTable("test_runs", {
 export const payments = pgTable("payments", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
-  stripeSessionId: text("stripe_session_id").notNull().unique(),
+  // Razorpay order id; unique, so a payment is never credited twice.
+  orderId: text("order_id").notNull().unique(),
   credits: integer("credits").notNull(),
+  // In the currency's smallest unit (paise for INR).
   amount: integer("amount").notNull(),
+  currency: text("currency").default("INR").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

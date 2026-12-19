@@ -24,7 +24,7 @@ Credits are reserved when a run starts and refunded automatically if it fails.
 | Database | Neon Postgres + Drizzle ORM |
 | AI | Pluggable: Qwen 3.5 via Ollama (free, default), any OpenAI-compatible API, or Claude |
 | Background jobs | Inngest |
-| Payments | Stripe Checkout (credit packs) |
+| Payments | Razorpay Checkout in INR (credit packs; UPI, cards, netbanking) |
 | Source control | GitHub OAuth + REST API |
 
 ## Project structure
@@ -39,8 +39,8 @@ app/
     user-repo/                  Add / list / remove workspace repositories
     test-runs/                  Start runs, list runs, run details
     inngest/                    Inngest function endpoint
-    checkout/stripe/            Create Checkout session
-    webhooks/stripe/            Credit fulfilment (idempotent)
+    checkout/razorpay/          Create order; verify/ confirms the payment
+    webhooks/razorpay/          order.paid fulfilment (idempotent backup)
 lib/
   agent/prompts.ts              Plan / generate / review prompts and schemas
   agent/llm.ts                  Picks the LLM provider and per-provider limits
@@ -69,7 +69,7 @@ Fill in `.env.local`:
 - **Neon:** create a database and copy the connection string into `DATABASE_URL`.
 - **GitHub:** create an OAuth App with the callback URL `http://localhost:3000/api/github/callback`.
 - **LLM:** see [Choosing an LLM](#choosing-an-llm). The default is free and local.
-- **Stripe:** copy your test secret key. For local webhooks, run `stripe listen --forward-to localhost:3000/api/webhooks/stripe` and use the signing secret it prints.
+- **Razorpay:** in test mode, copy the Key ID and Key Secret from Account & Settings → API Keys. Payments are credited when Checkout returns; for the webhook backup, add `https://<your-domain>/api/webhooks/razorpay` with the `order.paid` event and put its secret in `RAZORPAY_WEBHOOK_SECRET` (webhooks need a public URL, so locally the Checkout path alone is used).
 
 ### 3. Create the database tables
 
@@ -127,7 +127,7 @@ ANTHROPIC_API_KEY=...
 
 ## Deploying
 
-Deploy to Vercel or any Node host, set the same environment variables, and register `https://<your-domain>/api/inngest` in Inngest Cloud (with `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`). Update the GitHub OAuth callback URL and the Stripe webhook endpoint to your domain.
+Deploy to Vercel or any Node host, set the same environment variables, and register `https://<your-domain>/api/inngest` in Inngest Cloud (with `INNGEST_EVENT_KEY` and `INNGEST_SIGNING_KEY`). Update the GitHub OAuth callback URL and the Razorpay webhook URL to your domain.
 
 ## License
 

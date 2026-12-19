@@ -1,26 +1,78 @@
 "use client";
 
 import axios from "axios";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useContext, useState } from "react";
 import PageHead, { Notice } from "@/components/custom/PageHead";
 import { UserDetailContext } from "@/context/UserDetailContext";
-import { CREDIT_PACKS, CREDITS_PER_RUN } from "@/lib/credits";
+import { CREDIT_PACKS, CREDITS_PER_RUN, formatPrice } from "@/lib/credits";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => { open: () => void; on: (event: string, cb: (r: any) => void) => void };
+  }
+}
+
+/** Loads Razorpay's Checkout script once, on first use. */
+function loadRazorpay(): Promise<void> {
+  if (window.Razorpay) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Could not load Razorpay. Check your connection or ad blocker."));
+    document.body.appendChild(script);
+  });
+}
 
 function Pricing() {
-  const { userDetail } = useContext(UserDetailContext);
+  const { userDetail, refreshUser } = useContext(UserDetailContext);
+  const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const canceled = useSearchParams().get("canceled");
 
   const buy = async (packId: string) => {
     setLoading(packId);
     setError(null);
+    setNotice(null);
     try {
-      const res = await axios.post("/api/checkout/stripe", { packId });
-      window.location.href = res.data.url;
+      const [{ data: order }] = await Promise.all([axios.post("/api/checkout/razorpay", { packId }), loadRazorpay()]);
+      const checkout = new window.Razorpay!({
+        key: order.keyId,
+        order_id: order.orderId,
+        amount: order.amount,
+        currency: order.currency,
+        name: "AI Testing Agent",
+        description: order.description,
+        prefill: order.prefill,
+        theme: { color: "#E03E1A" },
+        handler: async (response: Record<string, string>) => {
+          setLoading(packId);
+          try {
+            const { data } = await axios.post("/api/checkout/razorpay/verify", response);
+            await refreshUser?.();
+            if (data.status === "not_paid") {
+              setNotice("Payment received. Your credits will appear in a minute, once Razorpay confirms it.");
+              setLoading(null);
+            } else {
+              router.push("/workspace?purchase=success");
+            }
+          } catch (e: any) {
+            setError(e?.response?.data?.error ?? "Payment received, but we could not confirm it yet. Credits will be added automatically.");
+            setLoading(null);
+          }
+        },
+        modal: { ondismiss: () => setLoading(null) },
+      });
+      checkout.on("payment.failed", (r) => {
+        setError(r?.error?.description ?? "The payment failed. No money was taken.");
+        setLoading(null);
+      });
+      checkout.open();
     } catch (e: any) {
-      setError(e?.response?.data?.error ?? "Could not start checkout.");
+      setError(e?.response?.data?.error ?? e?.message ?? "Could not start checkout.");
       setLoading(null);
     }
   };
@@ -44,12 +96,13 @@ function Pricing() {
         }
       >
         <p className="mt-3 max-w-2xl text-[15px] text-slate-ink">
-          Each run costs {CREDITS_PER_RUN} credits. Failed runs are refunded automatically. Self-hosting with Ollama
-          needs no credits at all.
+          Each run costs {CREDITS_PER_RUN} credits. Failed runs are refunded automatically. Pay securely with UPI,
+          cards or netbanking through Razorpay. Self-hosting with Ollama needs no credits at all.
         </p>
       </PageHead>
 
       {canceled && <Notice>Checkout canceled. No charge was made.</Notice>}
+      {notice && <Notice tone="good">{notice}</Notice>}
       {error && <Notice tone="bad">{error}</Notice>}
 
       <div className="mt-10 grid border-l border-t border-rule-strong md:grid-cols-3">
@@ -63,7 +116,7 @@ function Pricing() {
               </div>
               <h2 className="mt-8 text-[28px] font-medium tracking-[-0.03em]">{pack.name}</h2>
               <p className="tabular mt-1 text-[64px] font-medium leading-none tracking-[-0.05em]">
-                ${(pack.amount / 100).toFixed(0)}
+                {formatPrice(pack.amount)}
               </p>
               <dl className={`mt-6 border-t font-mono text-[12px] ${popular ? "border-[#3A3833]" : "border-rule"}`}>
                 <div className={`flex justify-between border-b py-2 ${popular ? "border-[#3A3833]" : "border-rule"}`}>
@@ -84,7 +137,7 @@ function Pricing() {
                     : "border-rule-strong text-ink hover:bg-ink hover:text-paper"
                 }`}
               >
-                {loading === pack.id ? "Redirecting…" : `Buy ${pack.name} →`}
+                {loading === pack.id ? "Opening checkout…" : `Buy ${pack.name} →`}
               </button>
             </div>
           );
