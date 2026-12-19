@@ -1,10 +1,11 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { Inter_Tight, JetBrains_Mono } from "next/font/google";
+import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Provider from "./provider";
 
-const display = Inter_Tight({ subsets: ["latin"], variable: "--font-display", weight: ["400", "500", "600", "700", "800", "900"] });
+const display = Archivo({ subsets: ["latin"], variable: "--font-display", axes: ["wdth"] });
+const body = Inter({ subsets: ["latin"], variable: "--font-body" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code" });
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ const isClerkConfigured = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && !!p
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const page = (
-    <html lang="en" className={`${display.variable} ${code.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${code.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground">
         <Provider>{children}</Provider>
       </body>
@@ -30,16 +31,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <ClerkProvider
       appearance={{
         variables: {
-          colorPrimary: "#c8f53c",
-          colorPrimaryForeground: "#0a0d06",
-          colorBackground: "#11170b",
-          colorForeground: "#eef4e4",
-          colorMuted: "#1a2310",
-          colorMutedForeground: "#97a585",
-          colorInput: "#1a2310",
-          colorInputForeground: "#eef4e4",
-          colorBorder: "#2c3a1d",
-          colorNeutral: "#eef4e4",
+          colorPrimary: "#d6f57a",
+          colorPrimaryForeground: "#10170a",
+          colorBackground: "#121a0c",
+          colorForeground: "#f1f6e4",
+          colorMuted: "#1a2512",
+          colorMutedForeground: "#a2af8c",
+          colorInput: "#1a2512",
+          colorInputForeground: "#f1f6e4",
+          colorBorder: "#2a3a1f",
+          colorNeutral: "#f1f6e4",
           borderRadius: "0.75rem",
         },
       }}

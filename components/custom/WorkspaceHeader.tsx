@@ -18,14 +18,14 @@ export default function WorkspaceHeader() {
   const { userDetail } = useContext(UserDetailContext);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+    <header className="frost sticky top-0 z-40 border-b border-line">
+      <div className="mx-auto flex h-16 max-w-6xl items-center px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5">
-          <LogoMark />
-          <span className="hidden text-lg font-extrabold tracking-tight sm:inline">AI Testing Agent</span>
+          <LogoMark size={24} />
+          <span className="hidden font-display text-[15px] font-semibold tracking-[-0.01em] sm:inline">AI Testing Agent</span>
         </Link>
 
-        <nav className="flex items-center gap-1 rounded-full border border-border bg-card p-1 text-sm">
+        <nav className="ml-10 flex h-full items-center gap-6 text-[13.5px]">
           {LINKS.map((l) => {
             const active = pathname?.startsWith(l.href);
             const external = l.href.startsWith("http");
@@ -34,19 +34,21 @@ export default function WorkspaceHeader() {
                 key={l.href}
                 href={l.href}
                 target={external ? "_blank" : undefined}
-                className={`rounded-full px-4 py-1.5 transition-colors ${
-                  active ? "bg-brand font-semibold text-primary-foreground" : "text-muted-foreground hover:text-foreground"
+                className={`relative flex h-full items-center transition-colors ${
+                  active ? "text-foreground" : "text-foreground/55 hover:text-foreground"
                 }`}
               >
                 {l.label}
+                {active && <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-brand" />}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-4">
           {userDetail && (
-            <span className="hidden rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand sm:inline">
+            <span className="hidden items-center gap-1.5 font-mono text-[11.5px] text-foreground/60 sm:flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               {userDetail.credits} credits
             </span>
           )}

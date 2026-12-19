@@ -7,6 +7,8 @@ import { db, users, type User } from "@/db";
  * first visit. Returns null when nobody is signed in.
  */
 export async function getCurrentDbUser(): Promise<User | null> {
+  // Without Clerk keys nobody can be signed in.
+  if (!process.env.CLERK_SECRET_KEY || !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) return null;
   const clerkUser = await currentUser();
   const email = clerkUser?.primaryEmailAddress?.emailAddress;
   if (!clerkUser || !email) return null;
