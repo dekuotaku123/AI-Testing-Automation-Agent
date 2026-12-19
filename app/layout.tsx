@@ -1,11 +1,12 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { Archivo, Geist, JetBrains_Mono } from "next/font/google";
+import { Archivo, Bricolage_Grotesque, Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Provider from "./provider";
 
 const display = Archivo({ subsets: ["latin"], variable: "--font-display", axes: ["wdth"] });
 const body = Geist({ subsets: ["latin"], variable: "--font-body" });
+const brand = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-bricolage", axes: ["opsz", "wdth"] });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code" });
 
 export const metadata: Metadata = {
@@ -18,7 +19,7 @@ const isClerkConfigured = !!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && !!p
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const page = (
-    <html lang="en" className={`${display.variable} ${body.variable} ${code.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${brand.variable} ${code.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground">
         <Provider>{children}</Provider>
       </body>

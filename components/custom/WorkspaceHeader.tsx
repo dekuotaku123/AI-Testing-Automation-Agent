@@ -19,12 +19,12 @@ export default function WorkspaceHeader() {
 
   return (
     <header className="frost sticky top-0 z-40 border-b border-line">
-      <div className="mx-auto flex h-16 max-w-6xl items-center px-5 sm:px-8">
-        <Link href="/" aria-label="AI Testing Agent home">
-          <Wordmark compact />
+      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
+        <Link href="/" aria-label="AI Testing Agent home" className="justify-self-start">
+          <Wordmark className="!text-[16px] sm:!text-[19px]" />
         </Link>
 
-        <nav className="ml-10 flex h-full items-center gap-6 text-[13.5px]">
+        <nav className="flex h-full items-center gap-4 text-[13px] sm:gap-6 sm:text-[14px]">
           {LINKS.map((l) => {
             const active = pathname?.startsWith(l.href);
             const external = l.href.startsWith("http");
@@ -44,7 +44,7 @@ export default function WorkspaceHeader() {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-4">
+        <div className="flex items-center gap-4 justify-self-end">
           {userDetail && (
             <span className="hidden items-center gap-1.5 font-mono text-[11.5px] text-foreground/60 sm:flex">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />

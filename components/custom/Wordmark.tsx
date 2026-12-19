@@ -1,17 +1,11 @@
-import LogoMark from "./LogoMark";
-
-/** Logo mark + name, shared by the site and app headers. */
-export default function Wordmark({ compact = false }: { compact?: boolean }) {
+/** The product name set in the brand face. No icon. */
+export default function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <LogoMark size={26} />
-      <span
-        className={`font-sans text-[15.5px] font-semibold leading-none tracking-[-0.025em] text-foreground ${
-          compact ? "hidden sm:inline" : ""
-        }`}
-      >
-        AI Testing Agent
-      </span>
+    <span
+      className={`font-brand text-[19px] font-bold leading-none tracking-[-0.035em] text-foreground ${className}`}
+      style={{ fontStretch: "95%" }}
+    >
+      AI Testing <span className="text-brand">Agent</span>
     </span>
   );
 }

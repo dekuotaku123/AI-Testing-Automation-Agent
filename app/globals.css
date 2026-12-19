@@ -9,6 +9,7 @@
     --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
     --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
     --font-mono: var(--font-code), ui-monospace, monospace;
+    --font-brand: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
 
     --color-brand: var(--primary);
     --color-brand-soft: #e6fba6;

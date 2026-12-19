@@ -28,12 +28,12 @@ export default function SiteNav() {
         scrolled ? "frost border-line" : "border-transparent"
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center px-5 sm:px-8">
-        <Link href="/" aria-label="AI Testing Agent home">
+      <div className="mx-auto grid h-16 max-w-[1200px] grid-cols-[1fr_auto_1fr] items-center px-5 sm:px-8">
+        <Link href="/" aria-label="AI Testing Agent home" className="justify-self-start">
           <Wordmark />
         </Link>
 
-        <nav className="ml-12 hidden items-center gap-7 text-[13.5px] text-foreground/60 md:flex">
+        <nav className="hidden items-center gap-8 text-[14px] text-foreground/60 md:flex">
           {LINKS.map((l) => (
             <a key={l.href} href={l.href} className="transition-colors hover:text-foreground">
               {l.label}
@@ -41,13 +41,13 @@ export default function SiteNav() {
           ))}
         </nav>
 
-        <div className="ml-auto flex items-center gap-5">
-          <Link href="/sign-in" className="hidden text-[13.5px] text-foreground/70 transition-colors hover:text-foreground sm:inline">
+        <div className="col-start-3 flex items-center gap-5 justify-self-end">
+          <Link href="/sign-in" className="hidden text-[14px] text-foreground/70 transition-colors hover:text-foreground sm:inline">
             Sign in
           </Link>
           <Link
             href="/workspace"
-            className="inline-flex h-9 items-center rounded-[10px] bg-brand px-4 text-[13.5px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-colors hover:bg-brand-soft"
+            className="inline-flex h-9 items-center rounded-[10px] bg-brand px-4 text-[14px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-colors hover:bg-brand-soft"
           >
             Get started
           </Link>
