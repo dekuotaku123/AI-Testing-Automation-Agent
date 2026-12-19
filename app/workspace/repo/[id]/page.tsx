@@ -72,25 +72,25 @@ export default function RepoPage() {
 
   return (
     <div className="mx-auto max-w-4xl p-10">
-      <Link href="/workspace" className="text-sm text-gray-500 hover:text-gray-900">
+      <Link href="/workspace" className="text-sm text-muted-foreground hover:text-foreground">
         ← Back to workspace
       </Link>
 
       <div className="mt-4 flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-medium">{repo?.fullName ?? "Repository"}</h1>
-          <p className="mt-1 text-gray-500">{repo?.description || "No description"}</p>
+          <h1 className="text-3xl font-black uppercase tracking-tight">{repo?.fullName ?? "Repository"}</h1>
+          <p className="mt-1 text-muted-foreground">{repo?.description || "No description"}</p>
         </div>
         {repo?.htmlUrl && (
-          <a href={repo.htmlUrl} target="_blank" className="text-sm text-blue-600 underline">
+          <a href={repo.htmlUrl} target="_blank" className="text-sm text-brand underline">
             View on GitHub
           </a>
         )}
       </div>
 
-      <Card className="mt-6 rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold">Generate tests</h2>
-        <p className="text-sm text-gray-600">
+      <Card className="mt-6 rounded-3xl border border-border bg-card p-6 ">
+        <h2 className="text-lg font-bold">Generate tests</h2>
+        <p className="text-sm text-muted-foreground">
           The agent reads the repository, picks the files where tests matter most, writes unit tests with your
           project&apos;s test framework, then reviews and fixes its own work.
         </p>
@@ -102,33 +102,33 @@ export default function RepoPage() {
           <Button onClick={startRun} disabled={starting || hasActive || !userDetail}>
             {hasActive ? "Agent is running…" : starting ? "Starting…" : "Run AI test agent"}
           </Button>
-          <span className="text-xs text-gray-500">
+          <span className="text-xs text-muted-foreground">
             Costs {CREDITS_PER_RUN} credits · you have {userDetail?.credits ?? "…"}
           </span>
         </div>
         {error && (
-          <p className="text-sm text-red-600">
+          <p className="text-sm text-destructive">
             {error} {error.includes("credits") && <Link href="/pricing" className="underline">Buy credits</Link>}
           </p>
         )}
       </Card>
 
-      <h2 className="mt-10 text-xl font-semibold">Run history</h2>
+      <h2 className="mt-12 text-xl font-black uppercase tracking-tight">Run history</h2>
       <div className="mt-3 space-y-3">
-        {runs.length === 0 && <p className="text-sm text-gray-500">No runs yet.</p>}
+        {runs.length === 0 && <p className="text-sm text-muted-foreground">No runs yet.</p>}
         {runs.map((run) => (
           <Link key={run.id} href={`/workspace/runs/${run.id}`} className="block">
-            <Card className="rounded-xl border border-gray-200 bg-white p-4 hover:shadow-md">
+            <Card className="rounded-3xl border border-border bg-card p-4 hover:border-brand/40">
               <div className="flex items-center justify-between">
                 <span className="font-medium">Run #{run.id}</span>
                 <StatusBadge status={run.status} />
               </div>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 {run.error ?? run.summary ?? (isActiveStatus(run.status) ? "Working…" : "")}
               </p>
-              <div className="flex justify-between text-xs text-gray-400">
+              <div className="flex justify-between text-xs text-muted-foreground">
                 <span>{new Date(run.createdAt).toLocaleString()}</span>
-                {run.prUrl && <span className="text-blue-600">Pull request opened</span>}
+                {run.prUrl && <span className="text-brand">Pull request opened</span>}
               </div>
             </Card>
           </Link>

@@ -1,168 +1,221 @@
-import React from 'react';
-import Link from 'next/link';
+import Link from "next/link";
+import LogoMark from "@/components/custom/LogoMark";
+import HeroVisual from "@/components/landing/HeroVisual";
+
+const STACK = ["Next.js", "Qwen 3.5", "Ollama", "Claude", "Inngest", "Neon", "Clerk", "Stripe", "GitHub"];
+
+const STATS = [
+  { value: "4", label: "Agent stages", text: "Analyze, write, self-review and open a pull request." },
+  { value: "1", label: "Commit per run", text: "Every generated test lands on its own branch, in a single commit." },
+  { value: "0", label: "Files overwritten", text: "Existing files are never touched. Name clashes get a new name." },
+];
 
 const FEATURES = [
   {
-    icon: '🔍',
-    title: 'Understands your codebase',
-    description:
-      'The agent scans your repository, reads your manifests and existing tests, and picks the files where tests add the most value.',
-    tag: 'Repo analysis',
+    title: "Reads your codebase",
+    text: "Scans the repo, reads your manifests and existing tests, and picks the files where tests add the most value.",
   },
   {
-    icon: '🧪',
-    title: 'Writes real unit tests',
-    description:
-      'Tests are written in the framework you already use (Jest, Vitest, pytest, go test and more) and cover normal cases, edge cases and error paths.',
-    tag: 'Claude-powered',
+    title: "Writes real unit tests",
+    text: "Uses the framework you already have (Jest, Vitest, pytest, go test and more): happy paths, edge cases and errors.",
   },
   {
-    icon: '✅',
-    title: 'Reviews its own work',
-    description:
-      'A second review pass checks every test against the source, fixes wrong imports and bad assertions, and scores the suite before you see it.',
-    tag: 'Self-correcting',
+    title: "Checks its own work",
+    text: "A second pass compares every test with its source, fixes bad imports and wrong assertions, and scores the suite.",
   },
   {
-    icon: '🔀',
-    title: 'Opens a pull request',
-    description:
-      'Generated tests land on a fresh branch with a descriptive PR, so your CI runs them and your team reviews them like any other change.',
-    tag: 'GitHub native',
+    title: "Ships as a pull request",
+    text: "Tests arrive on a fresh branch with a descriptive PR, so CI runs them and your team reviews them like any change.",
+  },
+  {
+    title: "Runs on a free local model",
+    text: "Point it at Qwen 3.5 in Ollama and pay nothing per run, or switch to any hosted model with one setting.",
+  },
+  {
+    title: "Durable background runs",
+    text: "Each stage is a resumable step. Crashes resume where they stopped, and failed runs refund their credits.",
   },
 ];
 
 const STEPS = [
-  { title: 'Connect GitHub', text: 'Sign in and authorize the agent to read your repositories.' },
-  { title: 'Pick a repository', text: 'Add any repo you own or collaborate on to your workspace.' },
-  { title: 'Run the agent', text: 'Get a reviewed test suite and a pull request in a few minutes.' },
+  { title: "Connect GitHub", text: "Sign in and authorize access to your repositories." },
+  { title: "Pick a repository", text: "Add any repo you own or collaborate on to your workspace." },
+  { title: "Run the agent", text: "Watch it plan, write and review, then open the PR." },
 ];
 
-const STACK = ['Next.js', 'Claude', 'Inngest', 'Drizzle + Neon', 'Clerk', 'Stripe'];
+function Arrow() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+      <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function Home() {
   return (
-    <div style={styles.wrapper}>
-      <div style={styles.glowTopLeft} />
-      <div style={styles.glowTopRight} />
-
-      <nav style={styles.navbar}>
-        <div style={styles.navContainer}>
-          <Link href="/" style={styles.brand}>
-            <span style={styles.brandIcon}>AI</span>
-            <span style={styles.brandText}>AI Testing Agent</span>
-            <span style={styles.brandVersion}>beta</span>
+    <div className="overflow-x-hidden">
+      {/* Nav */}
+      <header className="sticky top-0 z-50 border-b border-border/70 bg-background/80 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <Link href="/" className="flex items-center gap-2.5">
+            <LogoMark />
+            <span className="text-lg font-extrabold tracking-tight">AI Testing Agent</span>
           </Link>
-          <div style={styles.navLinks}>
-            <a href="#features" style={styles.navLink}>Features</a>
-            <a href="#how-it-works" style={styles.navLink}>How it works</a>
-            <Link href="/pricing" style={styles.navLink}>Pricing</Link>
-          </div>
-          <div style={styles.navAuth}>
-            <Link href="/sign-in" style={styles.signInBtn}>Sign in</Link>
-            <Link href="/workspace" style={styles.getStartedNavBtn}>Get started</Link>
+          <nav className="hidden items-center gap-8 text-sm text-muted-foreground md:flex">
+            <a href="#features" className="hover:text-foreground">Features</a>
+            <a href="#how" className="hover:text-foreground">How it works</a>
+            <Link href="/pricing" className="hover:text-foreground">Pricing</Link>
+            <a href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent" className="hover:text-foreground">GitHub</a>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Link href="/sign-in" className="hidden rounded-full px-4 py-2 text-sm text-muted-foreground hover:text-foreground sm:inline">
+              Sign in
+            </Link>
+            <Link href="/workspace" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-brand-soft">
+              Get started
+            </Link>
           </div>
         </div>
-      </nav>
+      </header>
 
-      <section style={styles.heroSection}>
-        <div style={styles.heroBadge}>
-          <span style={styles.badgePulse} />
-          AI agent for automated test generation
-        </div>
-        <h1 style={styles.heroTitle}>
-          Ship with confidence.
-          <br />
-          <span style={styles.gradientText}>Let AI write your tests.</span>
-        </h1>
-        <p style={styles.heroSubtitle}>
-          Connect a GitHub repository and an AI agent analyzes your code, writes unit tests in your
-          framework, reviews them for mistakes, and opens a pull request.
-        </p>
-        <div style={styles.ctaGroup}>
-          <Link href="/workspace" style={styles.primaryCta}>Start testing free</Link>
-          <a href="#how-it-works" style={styles.secondaryCta}>See how it works</a>
+      {/* Hero */}
+      <section className="relative">
+        <div className="bg-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+        <div className="pointer-events-none absolute -top-40 left-1/2 h-[480px] w-[900px] -translate-x-1/2 rounded-full bg-brand/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-7xl px-5 pb-24 pt-16 sm:pt-24">
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand shadow-[0_0_10px_#c8f53c]" />
+            AI agent for automated unit tests
+          </span>
+
+          <h1 className="mt-6 max-w-4xl text-5xl font-black uppercase leading-[0.95] tracking-tight sm:text-7xl lg:text-[5.5rem]">
+            Ship code in a <span className="text-brand">tested</span> line.
+          </h1>
+
+          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+            Connect a GitHub repository. An AI agent reads your code, writes unit tests in your framework, reviews its own
+            work and opens a pull request.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center gap-5">
+            <Link
+              href="/workspace"
+              className="inline-flex items-center gap-2 rounded-full bg-brand px-6 py-3 font-semibold text-primary-foreground hover:bg-brand-soft"
+            >
+              Start testing free <Arrow />
+            </Link>
+            <a href="#how" className="text-sm font-medium text-foreground underline-offset-4 hover:underline">
+              See how it works
+            </a>
+          </div>
+
+          <div className="mt-16 sm:mt-20">
+            <HeroVisual />
+          </div>
         </div>
 
-        <div style={styles.terminalBox}>
-          <div style={styles.terminalHeader}>
-            <span style={styles.dotRed} />
-            <span style={styles.dotYellow} />
-            <span style={styles.dotGreen} />
-            <span style={styles.terminalTitle}>pull request</span>
-          </div>
-          <div style={styles.terminalContent}>
-            <span style={styles.terminalPrompt}>✓</span>
-            <span style={styles.terminalCommand}>test: add AI-generated vitest tests (8 files)</span>
-          </div>
-        </div>
-
-        <div style={styles.stackBanner}>
-          <span style={styles.stackLabel}>BUILT WITH</span>
-          <div style={styles.stackPills}>
+        {/* Stack strip */}
+        <div className="border-y border-border bg-card/60">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-10 gap-y-3 px-5 py-6 text-sm font-semibold uppercase tracking-[0.15em] text-muted-foreground">
             {STACK.map((s) => (
-              <span key={s} style={styles.stackPill}>{s}</span>
+              <span key={s}>{s}</span>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="features" style={styles.featuresSection}>
-        <div style={styles.sectionHeader}>
-          <span style={styles.sectionBadge}>FEATURES</span>
-          <h2 style={styles.sectionTitle}>A test engineer that never gets tired</h2>
-          <p style={styles.sectionSubtitle}>
-            From an untested repository to a reviewed test suite, without writing boilerplate.
-          </p>
-        </div>
-        <div style={styles.featuresGrid}>
-          {FEATURES.map((f) => (
-            <div key={f.title} style={styles.featureCard}>
-              <div style={styles.featureIconBox}>{f.icon}</div>
-              <h3 style={styles.featureTitle}>{f.title}</h3>
-              <p style={styles.featureDescription}>{f.description}</p>
-              <span style={styles.featureTag}>{f.tag}</span>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section id="how-it-works" style={styles.stepsSection}>
-        <div style={styles.stepsCard}>
-          <h2 style={styles.stepsTitle}>How it works</h2>
-          <div style={styles.stepsGrid}>
-            {STEPS.map((s, i) => (
-              <div key={s.title} style={styles.stepItem}>
-                <div style={styles.stepNumber}>{i + 1}</div>
-                <h3 style={styles.stepHeading}>{s.title}</h3>
-                <p style={styles.stepText}>{s.text}</p>
+      {/* Lime statement band */}
+      <section className="bg-brand text-primary-foreground">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:py-28">
+          <p className="text-xs font-bold uppercase tracking-[0.2em]">Why teams use it</p>
+          <h2 className="mt-4 max-w-4xl text-4xl font-black uppercase leading-[0.95] tracking-tight sm:text-6xl">
+            Your test suite writes itself.
+          </h2>
+          <div className="mt-12 grid gap-4 sm:grid-cols-3">
+            {STATS.map((s) => (
+              <div key={s.label} className="rounded-3xl border-2 border-primary-foreground/90 p-6">
+                <p className="text-6xl font-black tracking-tight">{s.value}</p>
+                <p className="mt-2 text-sm font-bold uppercase tracking-wider">{s.label}</p>
+                <p className="mt-2 text-sm text-primary-foreground/75">{s.text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section style={styles.ctaBannerSection}>
-        <div style={styles.ctaBanner}>
-          <h2 style={styles.ctaBannerTitle}>Get 1,000 free credits</h2>
-          <p style={styles.ctaBannerText}>
-            Every new account starts with enough credits for 10 agent runs. No card required.
-          </p>
-          <div style={styles.ctaBannerButtons}>
-            <Link href="/workspace" style={styles.ctaBannerBtn}>Open your workspace</Link>
-          </div>
+      {/* Features */}
+      <section id="features" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-24">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">Features</p>
+        <h2 className="mt-3 max-w-3xl text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
+          A test engineer that <span className="text-brand">never</span> gets tired.
+        </h2>
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {FEATURES.map((f, i) => (
+            <div key={f.title} className="group rounded-3xl border border-border bg-card p-7 transition-colors hover:border-brand/50">
+              <span className="font-mono text-sm text-brand">{String(i + 1).padStart(2, "0")}</span>
+              <h3 className="mt-6 text-xl font-bold">{f.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.text}</p>
+            </div>
+          ))}
         </div>
       </section>
 
-      <footer style={styles.footer}>
-        <div style={styles.footerContainer}>
-          <div style={styles.footerBrand}>
-            <span style={styles.brandIcon}>AI</span>
-            <span style={styles.brandText}>AI Testing Agent</span>
+      {/* How it works */}
+      <section id="how" className="scroll-mt-20 border-t border-border">
+        <div className="mx-auto grid max-w-7xl gap-12 px-5 py-24 lg:grid-cols-[1fr_1.4fr]">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-brand">How it works</p>
+            <h2 className="mt-3 text-4xl font-black uppercase leading-none tracking-tight sm:text-5xl">
+              Three steps.
+              <br />
+              <span className="text-muted-foreground">Zero boilerplate.</span>
+            </h2>
           </div>
-          <p style={styles.footerCopyright}>
-            © {new Date().getFullYear()} AI Testing Agent ·{' '}
-            <a href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent" style={styles.authorLink}>
+          <ol className="space-y-4">
+            {STEPS.map((s, i) => (
+              <li key={s.title} className="flex items-start gap-5 rounded-3xl border border-border bg-card p-6">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-black text-primary-foreground">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-lg font-bold">{s.title}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* CTA */}
+      <section className="mx-auto max-w-7xl px-5 pb-24">
+        <div className="relative overflow-hidden rounded-[2rem] border border-brand/30 bg-card px-8 py-16 text-center">
+          <div className="pointer-events-none absolute -bottom-32 left-1/2 h-64 w-[700px] -translate-x-1/2 rounded-full bg-brand/20 blur-3xl" />
+          <h2 className="relative text-4xl font-black uppercase tracking-tight sm:text-5xl">
+            Start with <span className="text-brand">1,000</span> free credits.
+          </h2>
+          <p className="relative mx-auto mt-4 max-w-lg text-muted-foreground">
+            Enough for 10 agent runs. No card required.
+          </p>
+          <Link
+            href="/workspace"
+            className="relative mt-8 inline-flex items-center gap-2 rounded-full bg-brand px-7 py-3 font-semibold text-primary-foreground hover:bg-brand-soft"
+          >
+            Open your workspace <Arrow />
+          </Link>
+        </div>
+      </section>
+
+      <footer className="border-t border-border">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-5 py-8 text-sm text-muted-foreground sm:flex-row">
+          <div className="flex items-center gap-2">
+            <LogoMark size={24} />
+            <span className="font-bold text-foreground">AI Testing Agent</span>
+          </div>
+          <p>
+            © {new Date().getFullYear()} AI Testing Agent ·{" "}
+            <a href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent" className="underline underline-offset-4 hover:text-foreground">
               Source on GitHub
             </a>
           </p>
@@ -171,454 +224,3 @@ export default function Home() {
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  wrapper: {
-    minHeight: '100vh',
-    backgroundColor: '#09090b',
-    color: '#fafafa',
-    fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-    position: 'relative',
-    overflowX: 'hidden',
-  },
-  glowTopLeft: {
-    position: 'absolute',
-    top: '-150px',
-    left: '-150px',
-    width: '500px',
-    height: '500px',
-    background: 'radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, transparent 70%)',
-    pointerEvents: 'none',
-  },
-  glowTopRight: {
-    position: 'absolute',
-    top: '-150px',
-    right: '-150px',
-    width: '500px',
-    height: '500px',
-    background: 'radial-gradient(circle, rgba(168, 85, 247, 0.15) 0%, transparent 70%)',
-    pointerEvents: 'none',
-  },
-  navbar: {
-    position: 'sticky',
-    top: 0,
-    zIndex: 50,
-    backdropFilter: 'blur(12px)',
-    backgroundColor: 'rgba(9, 9, 11, 0.8)',
-    borderBottom: '1px solid rgba(39, 39, 42, 0.8)',
-  },
-  navContainer: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '1rem 1.5rem',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  brand: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.6rem',
-    textDecoration: 'none',
-    color: '#fafafa',
-  },
-  brandIcon: {
-    width: '32px',
-    height: '32px',
-    borderRadius: '8px',
-    background: 'linear-gradient(135deg, #38bdf8, #818cf8)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1rem',
-    fontWeight: 700,
-  },
-  brandText: {
-    fontSize: '1.2rem',
-    fontWeight: 800,
-    letterSpacing: '-0.02em',
-  },
-  brandVersion: {
-    fontSize: '0.7rem',
-    fontWeight: 600,
-    padding: '0.15rem 0.45rem',
-    borderRadius: '9999px',
-    backgroundColor: '#27272a',
-    color: '#38bdf8',
-    border: '1px solid #3f3f46',
-  },
-  navLinks: {
-    display: 'flex',
-    gap: '1.75rem',
-    alignItems: 'center',
-  },
-  navLink: {
-    color: '#a1a1aa',
-    textDecoration: 'none',
-    fontSize: '0.9rem',
-    fontWeight: 500,
-    transition: 'color 0.2s',
-  },
-  navAuth: {
-    display: 'flex',
-    gap: '0.75rem',
-    alignItems: 'center',
-  },
-  signInBtn: {
-    color: '#fafafa',
-    textDecoration: 'none',
-    fontSize: '0.875rem',
-    fontWeight: 500,
-    padding: '0.5rem 1rem',
-    borderRadius: '8px',
-    transition: 'background-color 0.2s',
-  },
-  getStartedNavBtn: {
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    textDecoration: 'none',
-    fontSize: '0.875rem',
-    fontWeight: 600,
-    padding: '0.5rem 1rem',
-    borderRadius: '8px',
-    transition: 'opacity 0.2s',
-  },
-  heroSection: {
-    maxWidth: '1000px',
-    margin: '0 auto',
-    padding: '5rem 1.5rem 4rem 1.5rem',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  heroBadge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-    padding: '0.4rem 1rem',
-    borderRadius: '9999px',
-    backgroundColor: 'rgba(39, 39, 42, 0.6)',
-    border: '1px solid #3f3f46',
-    fontSize: '0.825rem',
-    fontWeight: 500,
-    color: '#e4e4e7',
-    marginBottom: '2rem',
-  },
-  badgePulse: {
-    width: '8px',
-    height: '8px',
-    borderRadius: '50%',
-    backgroundColor: '#38bdf8',
-    boxShadow: '0 0 8px #38bdf8',
-  },
-  heroTitle: {
-    fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
-    fontWeight: 800,
-    lineHeight: 1.15,
-    letterSpacing: '-0.035em',
-    margin: '0 0 1.5rem 0',
-  },
-  gradientText: {
-    background: 'linear-gradient(135deg, #38bdf8 0%, #818cf8 50%, #c084fc 100%)',
-    WebkitBackgroundClip: 'text',
-    WebkitTextFillColor: 'transparent',
-  },
-  heroSubtitle: {
-    fontSize: 'clamp(1rem, 2vw, 1.25rem)',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    maxWidth: '720px',
-    margin: '0 0 2.5rem 0',
-  },
-  ctaGroup: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '1rem',
-    justifyContent: 'center',
-    marginBottom: '3.5rem',
-  },
-  primaryCta: {
-    padding: '0.85rem 2rem',
-    borderRadius: '10px',
-    background: 'linear-gradient(135deg, #38bdf8, #60a5fa)',
-    color: '#09090b',
-    fontWeight: 700,
-    fontSize: '1rem',
-    textDecoration: 'none',
-    boxShadow: '0 10px 25px -5px rgba(56, 189, 248, 0.4)',
-    transition: 'transform 0.2s, box-shadow 0.2s',
-  },
-  secondaryCta: {
-    padding: '0.85rem 2rem',
-    borderRadius: '10px',
-    backgroundColor: 'rgba(24, 24, 27, 0.8)',
-    border: '1px solid #3f3f46',
-    color: '#fafafa',
-    fontWeight: 600,
-    fontSize: '1rem',
-    textDecoration: 'none',
-    transition: 'background-color 0.2s, border-color 0.2s',
-  },
-  terminalBox: {
-    width: '100%',
-    maxWidth: '480px',
-    backgroundColor: '#18181b',
-    border: '1px solid #27272a',
-    borderRadius: '12px',
-    overflow: 'hidden',
-    boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.5)',
-    marginBottom: '4rem',
-  },
-  terminalHeader: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '6px',
-    padding: '0.6rem 1rem',
-    backgroundColor: '#121214',
-    borderBottom: '1px solid #27272a',
-  },
-  dotRed: { width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#ef4444' },
-  dotYellow: { width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#eab308' },
-  dotGreen: { width: '10px', height: '10px', borderRadius: '50%', backgroundColor: '#22c55e' },
-  terminalTitle: { marginLeft: 'auto', fontSize: '0.75rem', color: '#71717a' },
-  terminalContent: {
-    padding: '1rem 1.25rem',
-    fontFamily: 'monospace',
-    fontSize: '0.925rem',
-    display: 'flex',
-    gap: '0.75rem',
-    alignItems: 'center',
-    textAlign: 'left',
-  },
-  terminalPrompt: { color: '#38bdf8', fontWeight: 700 },
-  terminalCommand: { color: '#e4e4e7' },
-  stackBanner: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1rem',
-    width: '100%',
-  },
-  stackLabel: {
-    fontSize: '0.75rem',
-    fontWeight: 700,
-    letterSpacing: '0.1em',
-    color: '#71717a',
-  },
-  stackPills: {
-    display: 'flex',
-    flexWrap: 'wrap',
-    gap: '0.6rem',
-    justifyContent: 'center',
-  },
-  stackPill: {
-    fontSize: '0.8rem',
-    fontWeight: 500,
-    color: '#a1a1aa',
-    backgroundColor: 'rgba(24, 24, 27, 0.7)',
-    border: '1px solid #27272a',
-    padding: '0.4rem 0.85rem',
-    borderRadius: '9999px',
-  },
-  featuresSection: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '5rem 1.5rem',
-  },
-  sectionHeader: {
-    textAlign: 'center',
-    maxWidth: '700px',
-    margin: '0 auto 3.5rem auto',
-  },
-  sectionBadge: {
-    fontSize: '0.75rem',
-    fontWeight: 700,
-    letterSpacing: '0.1em',
-    color: '#38bdf8',
-    marginBottom: '0.5rem',
-    display: 'block',
-  },
-  sectionTitle: {
-    fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
-    fontWeight: 800,
-    letterSpacing: '-0.025em',
-    margin: '0 0 1rem 0',
-  },
-  sectionSubtitle: {
-    fontSize: '1rem',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    margin: 0,
-  },
-  featuresGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-    gap: '1.5rem',
-  },
-  featureCard: {
-    backgroundColor: '#18181b',
-    border: '1px solid #27272a',
-    borderRadius: '16px',
-    padding: '2rem',
-    display: 'flex',
-    flexDirection: 'column',
-    position: 'relative',
-    transition: 'border-color 0.2s, transform 0.2s',
-  },
-  featureIconBox: {
-    width: '48px',
-    height: '48px',
-    borderRadius: '12px',
-    backgroundColor: '#27272a',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1.5rem',
-    marginBottom: '1.25rem',
-  },
-  featureTitle: {
-    fontSize: '1.25rem',
-    fontWeight: 700,
-    margin: '0 0 0.75rem 0',
-    color: '#fafafa',
-  },
-  featureDescription: {
-    fontSize: '0.9rem',
-    color: '#a1a1aa',
-    lineHeight: 1.6,
-    margin: '0 0 1.5rem 0',
-  },
-  featureTag: {
-    marginTop: 'auto',
-    fontSize: '0.75rem',
-    fontWeight: 600,
-    color: '#38bdf8',
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
-    border: '1px solid rgba(56, 189, 248, 0.2)',
-    padding: '0.25rem 0.6rem',
-    borderRadius: '6px',
-    alignSelf: 'flex-start',
-  },
-  stepsSection: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    padding: '2rem 1.5rem 5rem 1.5rem',
-  },
-  stepsCard: {
-    backgroundColor: '#121215',
-    border: '1px solid #27272a',
-    borderRadius: '20px',
-    padding: '3rem 2rem',
-    textAlign: 'center',
-  },
-  stepsTitle: {
-    fontSize: '1.75rem',
-    fontWeight: 800,
-    marginBottom: '2.5rem',
-  },
-  stepsGrid: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-    gap: '2rem',
-    textAlign: 'left',
-  },
-  stepItem: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5rem',
-  },
-  stepNumber: {
-    width: '36px',
-    height: '36px',
-    borderRadius: '50%',
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    fontWeight: 800,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    fontSize: '1.1rem',
-    marginBottom: '0.5rem',
-  },
-  stepHeading: {
-    fontSize: '1.15rem',
-    fontWeight: 700,
-    margin: 0,
-    color: '#fafafa',
-  },
-  stepText: {
-    fontSize: '0.875rem',
-    color: '#a1a1aa',
-    lineHeight: 1.5,
-    margin: 0,
-  },
-  ctaBannerSection: {
-    maxWidth: '1000px',
-    margin: '0 auto',
-    padding: '0 1.5rem 5rem 1.5rem',
-  },
-  ctaBanner: {
-    background: 'linear-gradient(135deg, rgba(56, 189, 248, 0.15) 0%, rgba(168, 85, 247, 0.15) 100%)',
-    border: '1px solid rgba(56, 189, 248, 0.3)',
-    borderRadius: '20px',
-    padding: '3.5rem 2rem',
-    textAlign: 'center',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1rem',
-  },
-  ctaBannerTitle: {
-    fontSize: 'clamp(1.75rem, 3vw, 2.25rem)',
-    fontWeight: 800,
-    margin: 0,
-  },
-  ctaBannerText: {
-    fontSize: '1rem',
-    color: '#a1a1aa',
-    maxWidth: '550px',
-    margin: 0,
-  },
-  ctaBannerButtons: {
-    marginTop: '1rem',
-  },
-  ctaBannerBtn: {
-    backgroundColor: '#38bdf8',
-    color: '#09090b',
-    fontWeight: 700,
-    fontSize: '1rem',
-    padding: '0.85rem 2rem',
-    borderRadius: '10px',
-    textDecoration: 'none',
-    boxShadow: '0 10px 20px -5px rgba(56, 189, 248, 0.4)',
-  },
-  footer: {
-    borderTop: '1px solid #27272a',
-    backgroundColor: '#09090b',
-    padding: '2.5rem 1.5rem',
-  },
-  footerContainer: {
-    maxWidth: '1200px',
-    margin: '0 auto',
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    gap: '1rem',
-    textAlign: 'center',
-  },
-  footerBrand: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '0.5rem',
-  },
-  footerCopyright: {
-    fontSize: '0.875rem',
-    color: '#71717a',
-    margin: 0,
-  },
-  authorLink: {
-    color: '#a1a1aa',
-    textDecoration: 'underline',
-  },
-};

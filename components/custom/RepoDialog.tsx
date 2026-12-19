@@ -90,27 +90,27 @@ function RepoDialog({ onAdded }: { onAdded: () => void }) {
         </DialogHeader>
         <div>
           <Input placeholder="Search repositories..." onChange={(e) => setSearchTerm(e.target.value)} />
-          <ul className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-gray-200">
-            {loading && <li className="p-3 text-sm text-gray-500">Loading repositories…</li>}
-            {!loading && filtered.length === 0 && <li className="p-3 text-sm text-gray-500">No repositories found.</li>}
+          <ul className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-border">
+            {loading && <li className="p-3 text-sm text-muted-foreground">Loading repositories…</li>}
+            {!loading && filtered.length === 0 && <li className="p-3 text-sm text-muted-foreground">No repositories found.</li>}
             {filtered.map((repo) => (
               <li
                 key={repo.id}
                 onClick={() => setSelectedRepo(repo)}
-                className={`cursor-pointer border-b border-gray-100 px-3 py-2 text-sm last:border-0 hover:bg-gray-50 ${
-                  selectedRepo?.id === repo.id ? "bg-blue-50" : ""
+                className={`cursor-pointer border-b border-border px-3 py-2 text-sm last:border-0 hover:bg-muted ${
+                  selectedRepo?.id === repo.id ? "bg-brand/10" : ""
                 }`}
               >
                 <div className="flex items-center gap-2">
                   <strong>{repo.full_name}</strong>
-                  {repo.private_ && <span className="rounded bg-gray-100 px-1.5 text-xs text-gray-600">private</span>}
-                  {repo.language && <span className="ml-auto text-xs text-gray-500">{repo.language}</span>}
+                  {repo.private_ && <span className="rounded bg-muted px-1.5 text-xs text-muted-foreground">private</span>}
+                  {repo.language && <span className="ml-auto text-xs text-muted-foreground">{repo.language}</span>}
                 </div>
-                <p className="truncate text-xs text-gray-500">{repo.description || "No description"}</p>
+                <p className="truncate text-xs text-muted-foreground">{repo.description || "No description"}</p>
               </li>
             ))}
           </ul>
-          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+          {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
         </div>
         <DialogFooter className="flex justify-end gap-2">
           <DialogClose className={buttonVariants({ variant: "outline" })}>Cancel</DialogClose>

@@ -28,28 +28,28 @@ function Pricing() {
 
   return (
     <div className="mx-auto max-w-5xl p-10">
-      <h1 className="text-center text-4xl font-medium">Buy credits</h1>
-      <p className="mt-2 text-center text-gray-500">
+      <h1 className="text-center text-4xl font-black uppercase tracking-tight">Buy credits</h1>
+      <p className="mt-2 text-center text-muted-foreground">
         Each AI test run costs {CREDITS_PER_RUN} credits. Failed runs are refunded automatically.
         {userDetail && <> You have <strong>{userDetail.credits}</strong> credits.</>}
       </p>
-      {canceled && <p className="mt-4 text-center text-sm text-gray-500">Checkout canceled. No charge was made.</p>}
-      {error && <p className="mt-4 text-center text-sm text-red-600">{error}</p>}
+      {canceled && <p className="mt-4 text-center text-sm text-muted-foreground">Checkout canceled. No charge was made.</p>}
+      {error && <p className="mt-4 text-center text-sm text-destructive">{error}</p>}
 
       <div className="mt-10 grid gap-6 sm:grid-cols-3">
         {CREDIT_PACKS.map((pack) => (
           <Card
             key={pack.id}
-            className={`rounded-2xl border bg-white p-6 shadow-sm ${
-              "popular" in pack && pack.popular ? "border-blue-500 ring-2 ring-blue-500" : "border-gray-200"
+            className={`rounded-3xl border bg-card p-6 ${
+              "popular" in pack && pack.popular ? "border-brand ring-2 ring-brand" : "border-border"
             }`}
           >
             {"popular" in pack && pack.popular && (
-              <span className="w-fit rounded-full bg-blue-100 px-2 text-xs font-medium text-blue-700">Most popular</span>
+              <span className="w-fit rounded-full bg-brand px-3 py-0.5 text-xs font-bold uppercase tracking-wider text-primary-foreground">Most popular</span>
             )}
             <h2 className="text-xl font-semibold">{pack.name}</h2>
             <p className="text-4xl font-bold">${(pack.amount / 100).toFixed(0)}</p>
-            <p className="text-gray-600">
+            <p className="text-muted-foreground">
               {pack.credits.toLocaleString()} credits · {pack.blurb}
             </p>
             <Button className="mt-4" onClick={() => buy(pack.id)} disabled={loading !== null}>
