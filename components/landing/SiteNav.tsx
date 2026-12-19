@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import LogoMark from "@/components/custom/LogoMark";
+import Wordmark from "@/components/custom/Wordmark";
 
 const LINKS = [
   { href: "#features", label: "Features" },
@@ -29,9 +29,8 @@ export default function SiteNav() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-[1200px] items-center px-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <LogoMark size={24} />
-          <span className="font-display text-[15px] font-semibold tracking-[-0.01em]">AI Testing Agent</span>
+        <Link href="/" aria-label="AI Testing Agent home">
+          <Wordmark />
         </Link>
 
         <nav className="ml-12 hidden items-center gap-7 text-[13.5px] text-foreground/60 md:flex">

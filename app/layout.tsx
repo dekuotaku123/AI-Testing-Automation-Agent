@@ -1,11 +1,11 @@
 import { ClerkProvider } from "@clerk/nextjs";
 import type { Metadata } from "next";
-import { Archivo, Inter, JetBrains_Mono } from "next/font/google";
+import { Archivo, Geist, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Provider from "./provider";
 
 const display = Archivo({ subsets: ["latin"], variable: "--font-display", axes: ["wdth"] });
-const body = Inter({ subsets: ["latin"], variable: "--font-body" });
+const body = Geist({ subsets: ["latin"], variable: "--font-body" });
 const code = JetBrains_Mono({ subsets: ["latin"], variable: "--font-code" });
 
 export const metadata: Metadata = {

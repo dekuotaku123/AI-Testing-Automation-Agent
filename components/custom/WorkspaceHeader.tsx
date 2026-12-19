@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useContext } from "react";
 import { UserButton } from "@clerk/nextjs";
 import { UserDetailContext } from "@/context/UserDetailContext";
-import LogoMark from "./LogoMark";
+import Wordmark from "./Wordmark";
 
 const LINKS = [
   { href: "/workspace", label: "Workspace" },
@@ -20,9 +20,8 @@ export default function WorkspaceHeader() {
   return (
     <header className="frost sticky top-0 z-40 border-b border-line">
       <div className="mx-auto flex h-16 max-w-6xl items-center px-5 sm:px-8">
-        <Link href="/" className="flex items-center gap-2.5">
-          <LogoMark size={24} />
-          <span className="hidden font-display text-[15px] font-semibold tracking-[-0.01em] sm:inline">AI Testing Agent</span>
+        <Link href="/" aria-label="AI Testing Agent home">
+          <Wordmark compact />
         </Link>
 
         <nav className="ml-10 flex h-full items-center gap-6 text-[13.5px]">

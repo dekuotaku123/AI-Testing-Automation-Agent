@@ -1,5 +1,5 @@
 import Link from "next/link";
-import LogoMark from "@/components/custom/LogoMark";
+import Wordmark from "@/components/custom/Wordmark";
 import HeroProduct from "@/components/landing/HeroProduct";
 import SiteNav from "@/components/landing/SiteNav";
 
@@ -38,7 +38,7 @@ function Eyebrow({ children }: { children: React.ReactNode }) {
 
 export default function Home() {
   return (
-    <div className="relative overflow-x-hidden">
+    <div className="relative overflow-x-clip">
       <SiteNav />
 
       {/* ------------------------------------------------ hero */}
@@ -286,10 +286,7 @@ export default function Home() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-5 py-8 text-[13px] text-foreground/45 sm:flex-row sm:px-8">
-          <div className="flex items-center gap-2.5">
-            <LogoMark size={20} />
-            <span className="font-display font-semibold text-foreground/80">AI Testing Agent</span>
-          </div>
+          <Wordmark />
           <a href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent" className="hover:text-foreground">
             Source on GitHub
           </a>
