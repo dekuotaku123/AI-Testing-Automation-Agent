@@ -1,49 +1,29 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { getCurrentDbUser } from "@/lib/auth-user";
 
+const MAX_PAGES = 10;
+
+/** Lists the GitHub repositories the connected account can access. */
 export async function GET() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get("gh_token")?.value;
+  const user = await getCurrentDbUser();
+  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+  if (!user.githubToken) return NextResponse.json({ error: "GitHub not connected" }, { status: 401 });
 
-  if (!token) {
-    return NextResponse.json(JSON.stringify({ error: "Token not found" }), {
-      status: 401,
-    });
-  }
-
-  const allRepos = [];
-  let page = 1;
-
+  const allRepos: any[] = [];
   try {
-    while (true) {
+    for (let page = 1; page <= MAX_PAGES; page++) {
       const response = await fetch(
         `https://api.github.com/user/repos?per_page=100&page=${page}&sort=updated`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            Accept: "application/vnd.github+json",
-          },
-        },
+        { headers: { Authorization: `Bearer ${user.githubToken}`, Accept: "application/vnd.github+json" } },
       );
-
-      // Catch invalid tokens or GitHub rate limits before parsing
       if (!response.ok) {
-        const errorData = await response.json();
-        return NextResponse.json(
-          { error: "GitHub API error", details: errorData },
-          { status: response.status },
-        );
+        const details = await response.json().catch(() => ({}));
+        return NextResponse.json({ error: "GitHub API error", details }, { status: response.status });
       }
-
       const repos = await response.json();
-
-      // Ensure the response is an array before trying to spread it
-      if (!Array.isArray(repos) || repos.length === 0) {
-        break;
-      }
-
+      if (!Array.isArray(repos) || repos.length === 0) break;
       allRepos.push(...repos);
-      page++;
+      if (repos.length < 100) break;
     }
 
     return NextResponse.json(
@@ -60,10 +40,7 @@ export async function GET() {
         owner: repo.owner.login,
       })),
     );
-  } catch (error) {
-    return NextResponse.json(
-      { error: "Internal server error fetching repositories" },
-      { status: 500 },
-    );
+  } catch {
+    return NextResponse.json({ error: "Internal server error fetching repositories" }, { status: 500 });
   }
 }

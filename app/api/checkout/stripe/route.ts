@@ -1,25 +1,35 @@
-import { NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
+import { NextResponse } from "next/server";
+import { getCurrentDbUser } from "@/lib/auth-user";
+import { findPack } from "@/lib/credits";
+import { getStripe } from "@/lib/stripe";
 
+/** Creates a Stripe Checkout session for a credit pack. */
 export async function POST(req: Request) {
+  const user = await getCurrentDbUser();
+  if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
+
   try {
-    const { priceId } = await req.json();
+    const { packId } = await req.json();
+    const pack = findPack(packId);
+    if (!pack) return NextResponse.json({ error: "Unknown credit pack" }, { status: 400 });
 
-    if (!priceId) {
-      return NextResponse.json({ error: 'Missing priceId' }, { status: 400 });
-    }
-
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    const session = await getStripe().checkout.sessions.create({
+      mode: "payment",
+      customer_email: user.email,
       line_items: [
         {
-          price: priceId,
           quantity: 1,
+          price_data: {
+            currency: "usd",
+            unit_amount: pack.amount,
+            product_data: { name: `${pack.name} pack: ${pack.credits.toLocaleString()} credits` },
+          },
         },
       ],
-      mode: 'subscription',
-      success_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard?success=true`,
-      cancel_url: `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/dashboard?canceled=true`,
+      metadata: { userId: String(user.id), credits: String(pack.credits) },
+      success_url: `${appUrl}/workspace?purchase=success`,
+      cancel_url: `${appUrl}/pricing?canceled=true`,
     });
 
     return NextResponse.json({ sessionId: session.id, url: session.url });

@@ -1,29 +1,104 @@
-import { integer, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  boolean,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name"),
   email: text("email").notNull().unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-  credits : integer("credits").default(1000).notNull(),
+  credits: integer("credits").default(1000).notNull(),
+  // GitHub OAuth token, stored server-side so background jobs can use it.
+  githubToken: text("github_token"),
 });
 
-export const repos = pgTable("repos", {
+export const repos = pgTable(
+  "repos",
+  {
+    id: serial("id").primaryKey(),
+    userId: text("user_id").notNull(),
+    repoId: integer("repo_id").notNull(),
+    name: text("name").notNull(),
+    fullName: text("full_name").notNull(),
+    private: integer("private"),
+    htmlUrl: text("html_url"),
+    description: text("description"),
+    language: text("language"),
+    defaultBranch: text("default_branch"),
+    owner: text("owner"),
+    updatedAt: timestamp("updated_at"),
+  },
+  (t) => [uniqueIndex("repos_user_repo_idx").on(t.userId, t.repoId)],
+);
+
+export type TestRunStatus =
+  | "queued"
+  | "analyzing"
+  | "generating"
+  | "reviewing"
+  | "opening_pr"
+  | "completed"
+  | "failed";
+
+export type GeneratedTestFile = {
+  path: string;
+  sourcePath: string;
+  description: string;
+  content: string;
+};
+
+export type TestPlan = {
+  framework: string;
+  language: string;
+  runCommand: string;
+  setupNotes: string;
+  targets: { path: string; reason: string }[];
+};
+
+export type TestReview = {
+  score: number;
+  issues: string[];
+  coverageNotes: string;
+};
+
+export const testRuns = pgTable("test_runs", {
   id: serial("id").primaryKey(),
-  userId: text("user_id").notNull(), // Add this missing column
-  repoId: integer("repo_id").notNull(),
-  name: text("name").notNull(),
-  fullName: text("full_name").notNull(),
-  private: integer("private"),
-  htmlUrl: text("html_url"),
-  description: text("description"),
-  language: text("language"), // Add this missing column
-  defaultBranch: text("default_branch"),
-  owner: text("owner"),
-  updatedAt: timestamp("updated_at"),
+  userId: text("user_id").notNull(),
+  repoId: integer("repo_id")
+    .notNull()
+    .references(() => repos.id, { onDelete: "cascade" }),
+  status: text("status").$type<TestRunStatus>().default("queued").notNull(),
+  openPr: boolean("open_pr").default(false).notNull(),
+  plan: jsonb("plan").$type<TestPlan>(),
+  files: jsonb("files").$type<GeneratedTestFile[]>(),
+  review: jsonb("review").$type<TestReview>(),
+  summary: text("summary"),
+  branch: text("branch"),
+  prUrl: text("pr_url"),
+  error: text("error"),
+  creditsUsed: integer("credits_used").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const payments = pgTable("payments", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull(),
+  stripeSessionId: text("stripe_session_id").notNull().unique(),
+  credits: integer("credits").notNull(),
+  amount: integer("amount").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type Repo = typeof repos.$inferSelect;
 export type NewRepo = typeof repos.$inferInsert;
+export type TestRun = typeof testRuns.$inferSelect;

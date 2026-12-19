@@ -2,24 +2,28 @@
 
 import { UserDetailContext } from "@/context/UserDetailContext";
 import axios from "axios";
-import { useEffect, useState } from "react";
-function Provider({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+import { useCallback, useEffect, useState } from "react";
+
+function Provider({ children }: Readonly<{ children: React.ReactNode }>) {
   const [userDetail, setUserDetail] = useState<any>();
-  useEffect(() => {
-    CreateNewUser();
+
+  const refreshUser = useCallback(async () => {
+    try {
+      const result = await axios.post("/api/users", {});
+      setUserDetail(result.data?.user);
+    } catch {
+      // Signed out (401) or the database is not configured yet.
+      setUserDetail(undefined);
+    }
   }, []);
-  const CreateNewUser = async () => {
-    const result = await axios.post("/api/users", {});
-    console.log("CreateNewUser result:", result);
-    setUserDetail(result.data?.user);
-  };
+
+  useEffect(() => {
+    refreshUser();
+  }, [refreshUser]);
+
   return (
-    <UserDetailContext.Provider value={{userDetail,setUserDetail}}>
-      <div>{children}</div>
+    <UserDetailContext.Provider value={{ userDetail, setUserDetail, refreshUser }}>
+      {children}
     </UserDetailContext.Provider>
   );
 }

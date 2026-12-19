@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import Provider from './provider'; // Import your Provider here
 
 export const metadata: Metadata = {
-  title: "AI Automation Agent",
-  description: "",
+  title: "AI Testing Agent",
+  description: "An AI agent that analyzes your GitHub repositories, writes unit tests, reviews them and opens pull requests.",
 };
 
 const isClerkConfigured = 

@@ -1,15 +1,11 @@
-import { serve } from 'inngest/next';
-import { inngest } from '@/lib/inngest/client';
-import {
-  processTaskBackgroundJob,
-  dailySyncScheduledJob,
-} from '@/lib/inngest/functions';
+import { serve } from "inngest/next";
+import { inngest } from "@/lib/inngest/client";
+import { runTestAgent } from "@/lib/inngest/functions";
 
-// Create an API route that serves Inngest functions
+// Agent steps call Claude and GitHub; give them room on serverless hosts.
+export const maxDuration = 300;
+
 export const { GET, POST, PUT } = serve({
   client: inngest,
-  functions: [
-    processTaskBackgroundJob,
-    dailySyncScheduledJob,
-  ],
+  functions: [runTestAgent],
 });

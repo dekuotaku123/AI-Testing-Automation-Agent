@@ -1,12 +1,175 @@
 import React from 'react';
 import Link from 'next/link';
-import { UserButton } from '@clerk/nextjs';
-import WorkspaceLayout from './workspace/layout';
+
+const FEATURES = [
+  {
+    icon: '🔍',
+    title: 'Understands your codebase',
+    description:
+      'The agent scans your repository, reads your manifests and existing tests, and picks the files where tests add the most value.',
+    tag: 'Repo analysis',
+  },
+  {
+    icon: '🧪',
+    title: 'Writes real unit tests',
+    description:
+      'Tests are written in the framework you already use (Jest, Vitest, pytest, go test and more) and cover normal cases, edge cases and error paths.',
+    tag: 'Claude-powered',
+  },
+  {
+    icon: '✅',
+    title: 'Reviews its own work',
+    description:
+      'A second review pass checks every test against the source, fixes wrong imports and bad assertions, and scores the suite before you see it.',
+    tag: 'Self-correcting',
+  },
+  {
+    icon: '🔀',
+    title: 'Opens a pull request',
+    description:
+      'Generated tests land on a fresh branch with a descriptive PR, so your CI runs them and your team reviews them like any other change.',
+    tag: 'GitHub native',
+  },
+];
+
+const STEPS = [
+  { title: 'Connect GitHub', text: 'Sign in and authorize the agent to read your repositories.' },
+  { title: 'Pick a repository', text: 'Add any repo you own or collaborate on to your workspace.' },
+  { title: 'Run the agent', text: 'Get a reviewed test suite and a pull request in a few minutes.' },
+];
+
+const STACK = ['Next.js', 'Claude', 'Inngest', 'Drizzle + Neon', 'Clerk', 'Stripe'];
 
 export default function Home() {
-  return (<div>
-    <UserButton/>
-  </div>);
+  return (
+    <div style={styles.wrapper}>
+      <div style={styles.glowTopLeft} />
+      <div style={styles.glowTopRight} />
+
+      <nav style={styles.navbar}>
+        <div style={styles.navContainer}>
+          <Link href="/" style={styles.brand}>
+            <span style={styles.brandIcon}>AI</span>
+            <span style={styles.brandText}>AI Testing Agent</span>
+            <span style={styles.brandVersion}>beta</span>
+          </Link>
+          <div style={styles.navLinks}>
+            <a href="#features" style={styles.navLink}>Features</a>
+            <a href="#how-it-works" style={styles.navLink}>How it works</a>
+            <Link href="/pricing" style={styles.navLink}>Pricing</Link>
+          </div>
+          <div style={styles.navAuth}>
+            <Link href="/sign-in" style={styles.signInBtn}>Sign in</Link>
+            <Link href="/workspace" style={styles.getStartedNavBtn}>Get started</Link>
+          </div>
+        </div>
+      </nav>
+
+      <section style={styles.heroSection}>
+        <div style={styles.heroBadge}>
+          <span style={styles.badgePulse} />
+          AI agent for automated test generation
+        </div>
+        <h1 style={styles.heroTitle}>
+          Ship with confidence.
+          <br />
+          <span style={styles.gradientText}>Let AI write your tests.</span>
+        </h1>
+        <p style={styles.heroSubtitle}>
+          Connect a GitHub repository and an AI agent analyzes your code, writes unit tests in your
+          framework, reviews them for mistakes, and opens a pull request.
+        </p>
+        <div style={styles.ctaGroup}>
+          <Link href="/workspace" style={styles.primaryCta}>Start testing free</Link>
+          <a href="#how-it-works" style={styles.secondaryCta}>See how it works</a>
+        </div>
+
+        <div style={styles.terminalBox}>
+          <div style={styles.terminalHeader}>
+            <span style={styles.dotRed} />
+            <span style={styles.dotYellow} />
+            <span style={styles.dotGreen} />
+            <span style={styles.terminalTitle}>pull request</span>
+          </div>
+          <div style={styles.terminalContent}>
+            <span style={styles.terminalPrompt}>✓</span>
+            <span style={styles.terminalCommand}>test: add AI-generated vitest tests (8 files)</span>
+          </div>
+        </div>
+
+        <div style={styles.stackBanner}>
+          <span style={styles.stackLabel}>BUILT WITH</span>
+          <div style={styles.stackPills}>
+            {STACK.map((s) => (
+              <span key={s} style={styles.stackPill}>{s}</span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="features" style={styles.featuresSection}>
+        <div style={styles.sectionHeader}>
+          <span style={styles.sectionBadge}>FEATURES</span>
+          <h2 style={styles.sectionTitle}>A test engineer that never gets tired</h2>
+          <p style={styles.sectionSubtitle}>
+            From an untested repository to a reviewed test suite, without writing boilerplate.
+          </p>
+        </div>
+        <div style={styles.featuresGrid}>
+          {FEATURES.map((f) => (
+            <div key={f.title} style={styles.featureCard}>
+              <div style={styles.featureIconBox}>{f.icon}</div>
+              <h3 style={styles.featureTitle}>{f.title}</h3>
+              <p style={styles.featureDescription}>{f.description}</p>
+              <span style={styles.featureTag}>{f.tag}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section id="how-it-works" style={styles.stepsSection}>
+        <div style={styles.stepsCard}>
+          <h2 style={styles.stepsTitle}>How it works</h2>
+          <div style={styles.stepsGrid}>
+            {STEPS.map((s, i) => (
+              <div key={s.title} style={styles.stepItem}>
+                <div style={styles.stepNumber}>{i + 1}</div>
+                <h3 style={styles.stepHeading}>{s.title}</h3>
+                <p style={styles.stepText}>{s.text}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section style={styles.ctaBannerSection}>
+        <div style={styles.ctaBanner}>
+          <h2 style={styles.ctaBannerTitle}>Get 1,000 free credits</h2>
+          <p style={styles.ctaBannerText}>
+            Every new account starts with enough credits for 10 agent runs. No card required.
+          </p>
+          <div style={styles.ctaBannerButtons}>
+            <Link href="/workspace" style={styles.ctaBannerBtn}>Open your workspace</Link>
+          </div>
+        </div>
+      </section>
+
+      <footer style={styles.footer}>
+        <div style={styles.footerContainer}>
+          <div style={styles.footerBrand}>
+            <span style={styles.brandIcon}>AI</span>
+            <span style={styles.brandText}>AI Testing Agent</span>
+          </div>
+          <p style={styles.footerCopyright}>
+            © {new Date().getFullYear()} AI Testing Agent ·{' '}
+            <a href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent" style={styles.authorLink}>
+              Source on GitHub
+            </a>
+          </p>
+        </div>
+      </footer>
+    </div>
+  );
 }
 
 const styles: Record<string, React.CSSProperties> = {
