@@ -2,6 +2,8 @@
 
 An AI agent that connects to your GitHub repositories, figures out what is worth testing, writes unit tests in your project's own test framework, reviews and fixes its own output, and opens a pull request with the results.
 
+**Live site: [ai-testing-agent-iota.vercel.app](https://ai-testing-agent-iota.vercel.app)** (free while in beta)
+
 ## How the agent works
 
 Each run is a durable [Inngest](https://www.inngest.com) workflow (`lib/inngest/functions.ts`). Every stage is its own step, so a timeout or crash resumes where it stopped instead of starting over.
@@ -22,7 +24,7 @@ Every account gets 1,000 free credits (10 runs); there are no payments. Credits 
 | Framework | Next.js 16 (App Router), React 19, Tailwind CSS 4, shadcn/ui |
 | Auth | Clerk |
 | Database | Neon Postgres + Drizzle ORM |
-| AI | Pluggable: Qwen 3.5 via Ollama (free, default), any OpenAI-compatible API, or Claude |
+| AI | Pluggable: Gemini 3.5 Flash-Lite (default), any OpenAI-compatible API, Qwen 3.5 via Ollama (free, local), or Claude |
 | Background jobs | Inngest |
 | Source control | GitHub OAuth + REST API |
 
@@ -64,7 +66,7 @@ Fill in `.env.local`:
 - **Clerk:** create an application and copy its publishable and secret keys.
 - **Neon:** create a database and copy the connection string into `DATABASE_URL`.
 - **GitHub:** create an OAuth App with the callback URL `http://localhost:3000/api/github/callback`.
-- **LLM:** see [Choosing an LLM](#choosing-an-llm). The default is free and local.
+- **LLM:** see [Choosing an LLM](#choosing-an-llm). The default is Gemini; Ollama runs free on your own machine.
 
 ### 3. Create the database tables
 
@@ -87,7 +89,20 @@ Open the app, sign in, connect GitHub, add a repository and click **Run AI test 
 
 Set `LLM_PROVIDER` in `.env.local`.
 
-### Free and local: Qwen 3.5 with Ollama (default)
+### Gemini (default)
+
+Get a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), then:
+
+```env
+LLM_PROVIDER=openai-compatible
+OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai
+OPENAI_API_KEY=...
+OPENAI_MODEL=gemini-3.5-flash-lite
+```
+
+A run takes about two minutes. Model requests only go out while the switch on the `/admin` page is on; admins are the emails listed in `ADMIN_EMAILS`.
+
+### Free and local: Qwen 3.5 with Ollama
 
 ```bash
 # install Ollama from https://ollama.com, then:
@@ -104,7 +119,7 @@ OLLAMA_NUM_CTX=16384
 
 On an RTX 4050 laptop, a run takes about 2 minutes per file. Ollama must be reachable from wherever the app runs, so this setup is for running the app on your own machine. A Vercel deployment cannot reach your laptop.
 
-### Hosted Qwen or other models (OpenAI-compatible)
+### Other OpenAI-compatible APIs
 
 ```env
 LLM_PROVIDER=openai-compatible
