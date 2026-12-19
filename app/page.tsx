@@ -1,297 +1,385 @@
 import Link from "next/link";
-import Wordmark from "@/components/custom/Wordmark";
-import HeroProduct from "@/components/landing/HeroProduct";
-import SiteNav from "@/components/landing/SiteNav";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import SectionHead from "@/components/site/SectionHead";
+import Reveal from "@/components/site/Reveal";
+import HeroBlueprint from "@/components/landing/HeroBlueprint";
+import Workbench from "@/components/landing/Workbench";
+import Frameworks from "@/components/landing/Frameworks";
+import { CREDIT_PACKS, CREDITS_PER_RUN } from "@/lib/credits";
 
-const STACK = ["Jest", "Vitest", "pytest", "go test", "JUnit", "RSpec", "Qwen 3.5", "Ollama", "Claude", "GitHub"];
-
-const NUMBERS = [
-  { value: "4", unit: "stages", text: "Analyze, write, review, ship" },
-  { value: "1", unit: "commit", text: "Per run, on its own branch" },
-  { value: "0", unit: "overwrites", text: "Existing files stay untouched" },
-  { value: "$0", unit: "per run", text: "With a local Qwen 3.5 model" },
+const SPECS = [
+  { v: "4", k: "Stages per run" },
+  { v: "1", k: "Commit per run" },
+  { v: "0", k: "Files overwritten" },
+  { v: String(CREDITS_PER_RUN), k: "Credits per run" },
+  { v: "$0", k: "With a local model" },
 ];
 
-const PIPELINE = [
-  { t: "00:00", title: "Analyze", text: "Reads the tree, manifests and existing tests to learn your stack." },
-  { t: "00:15", title: "Plan", text: "Picks the files where a test catches the most real bugs." },
-  { t: "01:40", title: "Write", text: "Generates test files in your framework, one batch at a time." },
-  { t: "03:10", title: "Review & ship", text: "Checks each test against its source, fixes it, opens the PR." },
+const CONNECTORS = [
+  { name: "Vitest", kind: "Runner", scope: "TS · JS" },
+  { name: "Jest", kind: "Runner", scope: "TS · JS" },
+  { name: "pytest", kind: "Runner", scope: "Python" },
+  { name: "go test", kind: "Runner", scope: "Go" },
+  { name: "JUnit 5", kind: "Runner", scope: "Java" },
+  { name: "RSpec", kind: "Runner", scope: "Ruby" },
+  { name: "GitHub", kind: "Source", scope: "OAuth · repo" },
+  { name: "Ollama", kind: "Model host", scope: "Local · free" },
+  { name: "Qwen 3.5", kind: "Model", scope: "Default" },
+  { name: "Claude", kind: "Model", scope: "Optional API" },
+  { name: "Inngest", kind: "Orchestration", scope: "Durable steps" },
+  { name: "Neon", kind: "Database", scope: "Postgres" },
 ];
 
-function ArrowRight() {
+function Arrow() {
   return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
-      <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={1.6} aria-hidden>
+      <path d="M2 8h11M9 4l4 4-4 4" strokeLinecap="square" />
     </svg>
   );
 }
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-brand">
-      <span className="h-px w-6 bg-brand/60" />
-      {children}
-    </p>
-  );
+function Label({ children }: { children: React.ReactNode }) {
+  return <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-ink">{children}</p>;
 }
 
 export default function Home() {
   return (
-    <div className="relative overflow-x-clip">
-      <SiteNav />
+    <div className="overflow-x-clip">
+      <SiteHeader />
 
-      {/* ------------------------------------------------ hero */}
-      <section className="relative -mt-16 pt-16">
-        <div className="hero-light pointer-events-none absolute inset-0 -z-10" />
-        <div className="noise pointer-events-none absolute inset-0 -z-10" />
-        <div className="dot-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px]" />
+      {/* ------------------------------------------------------------ hero */}
+      <section className="mx-auto max-w-[1320px] px-4 sm:px-8">
+        <div className="grid gap-12 pb-16 pt-12 sm:pt-16 lg:grid-cols-12 lg:gap-10 lg:pb-20">
+          <div className="lg:col-span-7">
+            <p className="flex items-center gap-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-ink">
+              <span className="h-px w-8 bg-vermilion" />
+              Rev 1.0 — Autonomous test generation
+            </p>
 
-        <div className="mx-auto max-w-[1200px] px-5 pb-20 pt-16 text-center sm:px-8 sm:pt-24">
-          <a
-            href="#how"
-            className="rise inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] py-1 pl-1 pr-3 text-[12.5px] text-foreground/70 transition-colors hover:border-white/20"
-          >
-            <span className="rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-primary-foreground">New</span>
-            Runs free on Qwen 3.5 with Ollama
-            <ArrowRight />
-          </a>
-
-          <h1
-            className="rise mx-auto mt-7 max-w-[900px] font-display text-[44px] font-semibold leading-[1] tracking-[-0.04em] sm:text-[72px] lg:text-[88px]"
-            style={{ ["--i" as string]: 1, fontStretch: "112%" }}
-          >
-            Every commit,
-            <br />
-            <span className="text-lime-grad">covered.</span>
-          </h1>
-
-          <p className="rise mx-auto mt-6 max-w-[560px] text-[16.5px] leading-relaxed text-foreground/65" style={{ ["--i" as string]: 2 }}>
-            Point the agent at a GitHub repo. It learns your stack, writes unit tests in your framework, checks its own
-            work and hands you a pull request.
-          </p>
-
-          <div className="rise mt-9 flex flex-wrap items-center justify-center gap-3" style={{ ["--i" as string]: 3 }}>
-            <Link
-              href="/workspace"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-[14.5px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.5),0_10px_30px_-10px_rgb(214_245_122/0.6)] transition-colors hover:bg-brand-soft"
-            >
-              Start testing free <ArrowRight />
-            </Link>
-            <a
-              href="#how"
-              className="inline-flex h-11 items-center rounded-xl border border-white/12 bg-white/[0.03] px-6 text-[14.5px] text-foreground/85 transition-colors hover:border-white/25"
-            >
-              See a run
-            </a>
-          </div>
-
-          <div className="rise mt-16 sm:mt-20" style={{ ["--i" as string]: 4 }}>
-            <HeroProduct />
-          </div>
-        </div>
-
-        {/* frameworks strip */}
-        <div className="border-y border-line py-5 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-          <div className="marquee flex w-max gap-14 pr-14 font-display text-[15px] font-medium tracking-tight text-foreground/40">
-            {[...STACK, ...STACK].map((s, i) => (
-              <span key={i}>{s}</span>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ lime band */}
-      <section className="bg-brand text-primary-foreground">
-        <div className="mx-auto max-w-[1200px] px-5 py-20 sm:px-8 sm:py-24">
-          <div className="grid items-end gap-8 lg:grid-cols-[1.4fr_1fr]">
-            <h2 className="font-display text-[40px] font-semibold leading-[0.98] tracking-[-0.04em] sm:text-[64px]" style={{ fontStretch: "112%" }}>
-              Ship faster.
+            <h1 className="mt-8 text-[clamp(3rem,8.2vw,7.4rem)] font-medium leading-[0.9] tracking-[-0.055em] text-ink">
+              Code that
               <br />
-              Break less.
-            </h2>
-            <p className="max-w-[420px] text-[16px] leading-relaxed text-primary-foreground/70 lg:justify-self-end">
-              Untested code is where regressions hide. The agent fills the gaps you never get around to, and every test
-              lands as a reviewable pull request.
+              <span className="font-serif font-normal italic tracking-[-0.03em] text-vermilion">proves</span> itself.
+            </h1>
+
+            <p className="mt-8 max-w-[34rem] text-[17px] leading-[1.6] text-slate-ink">
+              Connect a GitHub repository. The agent reads it, finds the code with no tests, writes them in your
+              framework, reviews its own work, and opens a single pull request. It runs free on Qwen&nbsp;3.5 through
+              Ollama.
             </p>
-          </div>
-          <dl className="mt-14 grid grid-cols-2 border-t border-primary-foreground/20 lg:grid-cols-4">
-            {NUMBERS.map((n, i) => (
-              <div
-                key={n.unit}
-                className={`pt-7 pb-2 pr-6 ${i > 0 ? "lg:border-l lg:border-primary-foreground/20 lg:pl-7" : ""} ${
-                  i % 2 === 1 ? "border-l border-primary-foreground/20 pl-6 lg:pl-7" : ""
-                }`}
-              >
-                <dt className="font-display text-[56px] font-semibold leading-none tracking-[-0.04em]">{n.value}</dt>
-                <dd className="mt-3 text-[13px] font-semibold uppercase tracking-[0.08em]">{n.unit}</dd>
-                <dd className="mt-1 text-[13.5px] text-primary-foreground/65">{n.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
 
-      {/* ------------------------------------------------ features (bento) */}
-      <section id="features" className="mx-auto max-w-[1200px] scroll-mt-20 px-5 py-24 sm:px-8 sm:py-32">
-        <Eyebrow>Features</Eyebrow>
-        <h2 className="mt-4 max-w-[640px] font-display text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[52px]">
-          The QA engineer that <span className="text-foreground/40">never skips a file.</span>
-        </h2>
-
-        <div className="mt-14 grid gap-4 md:grid-cols-6">
-          {/* big: reads codebase */}
-          <div className="group relative overflow-hidden rounded-2xl border border-line bg-card p-7 md:col-span-4">
-            <h3 className="font-display text-[22px] font-semibold tracking-tight">Understands your codebase</h3>
-            <p className="mt-2 max-w-[420px] text-[14.5px] leading-relaxed text-foreground/60">
-              Skips vendored and generated code, reads your manifests and existing tests, and ranks files by how much a
-              test is worth.
-            </p>
-            <div className="mt-7 grid gap-2 font-mono text-[12px] sm:grid-cols-2">
-              {[
-                ["src/pricing.ts", "picked", true],
-                ["src/cart.ts", "picked", true],
-                ["src/auth/session.ts", "picked", true],
-                ["src/types.d.ts", "skipped · types", false],
-                ["dist/bundle.js", "skipped · build", false],
-                ["src/config.ts", "skipped · config", false],
-              ].map(([f, why, on]) => (
-                <div
-                  key={f as string}
-                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 ${
-                    on ? "border-brand/20 bg-brand/[0.05] text-foreground/85" : "border-white/[0.05] text-foreground/35"
-                  }`}
-                >
-                  <span className={`h-1.5 w-1.5 rounded-full ${on ? "bg-brand" : "bg-white/20"}`} />
-                  <span className={on ? "" : "line-through decoration-white/25"}>{f}</span>
-                  <span className="ml-auto whitespace-nowrap text-[10.5px]">{why}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* frameworks */}
-          <div className="rounded-2xl border border-line bg-card p-7 md:col-span-2">
-            <h3 className="font-display text-[22px] font-semibold tracking-tight">Speaks your framework</h3>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-foreground/60">Uses what the repo already has, and follows your existing test style.</p>
-            <div className="mt-6 flex flex-wrap gap-2">
-              {["Vitest", "Jest", "pytest", "go test", "JUnit", "RSpec", "xUnit"].map((f) => (
-                <span key={f} className="rounded-md border border-white/10 px-2.5 py-1 font-mono text-[11.5px] text-foreground/70">
-                  {f}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* review diff */}
-          <div className="rounded-2xl border border-line bg-card p-7 md:col-span-3">
-            <h3 className="font-display text-[22px] font-semibold tracking-tight">Reviews its own work</h3>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-foreground/60">
-              A second pass catches wrong imports and assertions that would fail, then fixes them before you see the PR.
-            </p>
-            <div className="mt-6 overflow-x-auto rounded-lg border border-white/[0.06] font-mono text-[12px] leading-[1.9] [&>div]:whitespace-nowrap">
-              <div className="bg-[#ff8a76]/[0.08] px-3 text-[#ffb3a6]">- import {"{ discount }"} from &quot;./price&quot;;</div>
-              <div className="bg-brand/[0.08] px-3 text-brand">+ import {"{ applyDiscount }"} from &quot;./pricing&quot;;</div>
-              <div className="bg-[#ff8a76]/[0.08] px-3 text-[#ffb3a6]">- expect(applyDiscount(120)).toBe(110);</div>
-              <div className="bg-brand/[0.08] px-3 text-brand">+ expect(applyDiscount(120)).toBe(108);</div>
-            </div>
-          </div>
-
-          {/* PR */}
-          <div className="rounded-2xl border border-line bg-card p-7 md:col-span-3">
-            <h3 className="font-display text-[22px] font-semibold tracking-tight">Ships as a pull request</h3>
-            <p className="mt-2 text-[14.5px] leading-relaxed text-foreground/60">
-              One branch, one commit, a clear description. Your CI runs the tests and your team reviews them.
-            </p>
-            <div className="mt-6 rounded-lg border border-white/[0.06] p-4">
-              <div className="flex items-center gap-2 text-[13px]">
-                <span className="rounded-full bg-brand/15 px-2 py-0.5 font-mono text-[10.5px] text-brand">Open</span>
-                <span className="font-medium">Add AI-generated vitest tests</span>
-              </div>
-              <p className="mt-2 font-mono text-[11.5px] text-foreground/45">ai-tests/run-12 → main · 4 files · +212 lines</p>
-              <div className="mt-3 flex gap-1.5">
-                {[1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
-                  <span key={i} className="h-1.5 flex-1 rounded-full bg-brand/70" />
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* small row */}
-          {[
-            ["Free with local models", "Qwen 3.5 on Ollama means no API bill. Switch to a hosted model with one setting."],
-            ["Resumable runs", "Every stage is a durable step. A crash resumes where it stopped."],
-            ["Never destructive", "Existing files are never overwritten, and failed runs refund their credits."],
-          ].map(([t, d]) => (
-            <div key={t} className="rounded-2xl border border-line bg-card p-7 md:col-span-2">
-              <h3 className="font-display text-[18px] font-semibold tracking-tight">{t}</h3>
-              <p className="mt-2 text-[14px] leading-relaxed text-foreground/60">{d}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ how it works */}
-      <section id="how" className="relative scroll-mt-20 border-t border-line">
-        <div className="mx-auto max-w-[1200px] px-5 py-24 sm:px-8 sm:py-32">
-          <Eyebrow>How it works</Eyebrow>
-          <h2 className="mt-4 max-w-[640px] font-display text-[36px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[52px]">
-            One click. <span className="text-foreground/40">About three minutes a file.</span>
-          </h2>
-
-          <ol className="relative mt-16 grid gap-10 md:grid-cols-4 md:gap-6">
-            <span className="absolute left-[7px] top-2 h-[calc(100%-1rem)] w-px bg-gradient-to-b from-brand/60 via-brand/20 to-transparent md:left-0 md:top-[7px] md:h-px md:w-full md:bg-gradient-to-r" />
-            {PIPELINE.map((p, i) => (
-              <li key={p.title} className="relative pl-8 md:pl-0 md:pt-10">
-                <span
-                  className={`absolute left-0 top-1 grid h-[15px] w-[15px] place-items-center rounded-full border md:top-0 ${
-                    i === PIPELINE.length - 1 ? "border-brand bg-brand" : "border-brand/60 bg-background"
-                  }`}
-                />
-                <p className="font-mono text-[11px] text-foreground/40">{p.t}</p>
-                <h3 className="mt-2 font-display text-[22px] font-semibold tracking-tight">{p.title}</h3>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-foreground/60">{p.text}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-12 font-mono text-[11.5px] text-foreground/35">Timings from a 4-file run with qwen3.5:4b on a laptop GPU.</p>
-        </div>
-      </section>
-
-      {/* ------------------------------------------------ CTA */}
-      <section className="mx-auto max-w-[1200px] px-5 pb-24 sm:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-card px-8 py-16 sm:px-16 sm:py-20">
-          <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-brand/20 blur-[90px]" />
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1.5fr_1fr]">
-            <div>
-              <h2 className="font-display text-[34px] font-semibold leading-[1.02] tracking-[-0.035em] sm:text-[48px]">
-                Start with <span className="text-lime-grad">1,000 free credits.</span>
-              </h2>
-              <p className="mt-4 max-w-[460px] text-[15.5px] text-foreground/60">Enough for ten agent runs. No card, no setup beyond GitHub.</p>
-            </div>
-            <div className="flex flex-wrap gap-3 lg:justify-end">
+            <div className="mt-9 flex flex-wrap gap-3">
               <Link
                 href="/workspace"
-                className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-6 text-[14.5px] font-semibold text-primary-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.5)] transition-colors hover:bg-brand-soft"
+                className="group flex h-12 items-center gap-3 border border-ink bg-ink px-6 font-mono text-[11.5px] uppercase tracking-[0.12em] text-paper transition-colors hover:border-vermilion hover:bg-vermilion hover:text-cream"
               >
-                Open your workspace <ArrowRight />
+                Run the agent
+                <span className="transition-transform group-hover:translate-x-0.5">
+                  <Arrow />
+                </span>
               </Link>
-              <Link href="/pricing" className="inline-flex h-11 items-center rounded-xl border border-white/12 px-6 text-[14.5px] text-foreground/85 hover:border-white/25">
-                Pricing
+              <Link
+                href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent#readme"
+                target="_blank"
+                className="flex h-12 items-center border border-rule-strong px-6 font-mono text-[11.5px] uppercase tracking-[0.12em] text-ink transition-colors hover:bg-ink hover:text-paper"
+              >
+                Read the docs
               </Link>
             </div>
+
+            <ul className="mt-12 grid border-y border-rule sm:grid-cols-3">
+              {["Never overwrites files", "Refunds failed runs", "Runs on local Qwen 3.5"].map((t, i) => (
+                <li
+                  key={t}
+                  className={`flex items-center gap-2.5 py-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink sm:px-4 ${
+                    i > 0 ? "border-t border-rule sm:border-l sm:border-t-0" : "sm:pl-0"
+                  }`}
+                >
+                  <span className="h-1.5 w-1.5 bg-forest" />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-5 lg:pt-6">
+            <HeroBlueprint />
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-5 py-8 text-[13px] text-foreground/45 sm:flex-row sm:px-8">
-          <Wordmark />
-          <a href="https://github.com/dekuotaku123/AI-Testing-Automation-Agent" className="hover:text-foreground">
-            Source on GitHub
-          </a>
+      {/* ------------------------------------------------------- spec strip */}
+      <section className="border-y border-rule-strong bg-stone">
+        <dl className="mx-auto grid max-w-[1320px] grid-cols-2 px-4 sm:px-8 md:grid-cols-5">
+          {SPECS.map((s, i) => (
+            <div
+              key={s.k}
+              className={`py-6 md:px-5 ${i > 0 ? "md:border-l md:border-rule" : "md:pl-0"} ${
+                i % 2 === 1 ? "border-l border-rule pl-4 md:pl-5" : ""
+              } ${i >= 2 ? "border-t border-rule md:border-t-0" : ""} ${i === 4 ? "col-span-2 md:col-span-1" : ""}`}
+            >
+              <dd className="tabular text-[clamp(2rem,3.6vw,2.9rem)] font-medium leading-none tracking-[-0.04em] text-ink">
+                {s.v}
+              </dd>
+              <dt className="mt-2 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-ink">{s.k}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* ---------------------------------------------------- 01 workbench */}
+      <section id="workbench" className="scroll-mt-14 bg-graphite text-cream">
+        <div className="mx-auto max-w-[1320px] px-4 py-20 sm:px-8 sm:py-24">
+          <SectionHead
+            invert
+            index="01"
+            label="Execution workbench"
+            title={
+              <>
+                Every run, <span className="font-serif font-normal italic text-vermilion">on the record.</span>
+              </>
+            }
+            note="Each stage is a durable step. You see what was scanned, what was written, how the review scored it, and the exact file that lands in the pull request."
+          />
+          <Reveal className="mt-12">
+            <Workbench />
+          </Reveal>
         </div>
-      </footer>
+      </section>
+
+      {/* ------------------------------------------------- 02 architecture */}
+      <section id="architecture" className="scroll-mt-14">
+        <div className="mx-auto max-w-[1320px] px-4 py-20 sm:px-8 sm:py-24">
+          <SectionHead
+            index="02"
+            label="Architecture"
+            title={
+              <>
+                Four parts.{" "}
+                <span className="font-serif font-normal italic text-slate-ink">Nothing hidden.</span>
+              </>
+            }
+            note="A scanner that knows what to ignore, a workflow that survives crashes, a reviewer that grades its own output, and a model you can swap with one variable."
+          />
+
+          <div className="mt-12 grid border-l border-t border-rule-strong md:grid-cols-6">
+            {/* scanner */}
+            <Reveal className="border-b border-r border-rule-strong p-6 md:col-span-4 sm:p-8">
+              <Label>A — Repo scanner</Label>
+              <h3 className="mt-3 text-[24px] font-medium tracking-[-0.02em]">Reads the tree, skips the noise.</h3>
+              <div className="mt-6 grid gap-px border border-rule bg-rule font-mono text-[11.5px] sm:grid-cols-2">
+                <div className="bg-sheet p-4">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-forest">Kept</p>
+                  <ul className="mt-2 space-y-1 text-ink">
+                    <li>src/lib/price.ts</li>
+                    <li>src/lib/slug.ts</li>
+                    <li>app/billing.py</li>
+                    <li>package.json</li>
+                  </ul>
+                </div>
+                <div className="bg-sheet p-4">
+                  <p className="text-[10px] uppercase tracking-[0.12em] text-vermilion">Skipped</p>
+                  <ul className="mt-2 space-y-1 text-slate-ink">
+                    <li>node_modules/ · dist/ · .next/</li>
+                    <li>vendor/ · venv/ · coverage/</li>
+                    <li>files over 60 KB</li>
+                    <li>non-source extensions</li>
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+
+            {/* durable */}
+            <Reveal delay={80} className="border-b border-r border-rule-strong p-6 md:col-span-2 sm:p-8">
+              <Label>B — Durable steps</Label>
+              <h3 className="mt-3 text-[24px] font-medium tracking-[-0.02em]">Crash-safe by default.</h3>
+              <ol className="mt-6 space-y-0 font-mono text-[11px]">
+                {["analyze-and-plan", "generate-batch-*", "review-batch-*", "open-pull-request", "complete"].map((s, i) => (
+                  <li key={s} className="grid grid-cols-[14px_1fr] gap-3">
+                    <span className="relative flex justify-center">
+                      <span className={`mt-1.5 h-2 w-2 border border-ink ${i < 3 ? "bg-ink" : ""}`} />
+                      {i < 4 && <span className="absolute top-4 h-[calc(100%-6px)] w-px bg-rule" />}
+                    </span>
+                    <span className="pb-3 text-ink">{s}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="text-[13px] leading-relaxed text-slate-ink">Each step is saved by Inngest. A failed run is retried from where it stopped, or refunded.</p>
+            </Reveal>
+
+            {/* review gate */}
+            <Reveal className="border-b border-r border-rule-strong p-6 md:col-span-3 sm:p-8">
+              <Label>C — Self-review gate</Label>
+              <h3 className="mt-3 text-[24px] font-medium tracking-[-0.02em]">A second pass before the PR.</h3>
+              <div className="mt-6 space-y-3">
+                {[
+                  ["Imports and paths resolve", 100],
+                  ["Called functions exist", 96],
+                  ["Assertions match real code", 84],
+                  ["I/O is mocked", 90],
+                ].map(([k, v]) => (
+                  <div key={k as string}>
+                    <div className="flex justify-between font-mono text-[10.5px] uppercase tracking-[0.1em] text-slate-ink">
+                      <span>{k}</span>
+                      <span className="tabular text-ink">{v}</span>
+                    </div>
+                    <div className="mt-1.5 h-[6px] border border-rule-strong">
+                      <div className="h-full bg-ink" style={{ width: `${v}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <p className="mt-4 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink">Fig. 2 — Example checks, sample scores</p>
+            </Reveal>
+
+            {/* providers */}
+            <Reveal delay={80} className="border-b border-r border-rule-strong p-6 md:col-span-3 sm:p-8">
+              <Label>D — Pluggable model</Label>
+              <h3 className="mt-3 text-[24px] font-medium tracking-[-0.02em]">One variable to switch.</h3>
+              <div className="mt-6 border border-rule-strong font-mono text-[12px]">
+                {[
+                  ["ollama", "qwen3.5:4b", "Default · free · local"],
+                  ["openai-compatible", "any /v1 endpoint", "LM Studio, vLLM, OpenRouter"],
+                  ["anthropic", "Claude", "Paid API key"],
+                ].map(([p, m, n], i) => (
+                  <div key={p} className={`grid grid-cols-[1fr_auto] gap-3 px-4 py-3 ${i > 0 ? "border-t border-rule" : ""} ${i === 0 ? "bg-stone" : ""}`}>
+                    <span className="min-w-0">
+                      <span className="text-ink">LLM_PROVIDER={p}</span>
+                      <span className="block truncate text-[11px] text-slate-ink">{n}</span>
+                    </span>
+                    <span className="text-[11px] text-slate-ink">{m}</span>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------- 03 frameworks */}
+      <section id="frameworks" className="scroll-mt-14 border-t border-rule bg-stone/60">
+        <div className="mx-auto max-w-[1320px] px-4 py-20 sm:px-8 sm:py-24">
+          <SectionHead
+            index="03"
+            label="Frameworks"
+            title={
+              <>
+                Writes tests the way <span className="font-serif font-normal italic text-vermilion">your repo</span> already does.
+              </>
+            }
+            note="The framework is detected from your manifests, not guessed. Files go where your existing tests live."
+          />
+          <Reveal className="mt-12">
+            <Frameworks />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* --------------------------------------------------- 04 connectors */}
+      <section id="connectors" className="scroll-mt-14 border-t border-rule">
+        <div className="mx-auto max-w-[1320px] px-4 py-20 sm:px-8 sm:py-24">
+          <SectionHead
+            index="04"
+            label="Connectors"
+            title="Built on parts you already trust."
+            note="Hover a cell for its role. Runners decide the test style, the model writes, Inngest keeps every step, Neon stores the runs."
+          />
+          <div className="mt-12 grid grid-cols-2 border-l border-t border-rule-strong sm:grid-cols-3 lg:grid-cols-6">
+            {CONNECTORS.map((c, i) => (
+              <div
+                key={c.name}
+                tabIndex={0}
+                className="connector-cell group relative flex aspect-[4/3] flex-col justify-between border-b border-r border-rule-strong p-4 outline-none transition-colors hover:bg-ink focus-visible:bg-ink"
+              >
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-slate-ink group-hover:text-[#A39D92] group-focus-visible:text-[#A39D92]">
+                  {String(i + 1).padStart(2, "0")} · {c.kind}
+                </span>
+                <span className="text-[20px] font-medium tracking-[-0.02em] text-ink group-hover:text-paper group-focus-visible:text-paper">
+                  {c.name}
+                </span>
+                <span className="scope-tag absolute right-3 top-3 border border-vermilion px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.1em] text-vermilion">
+                  {c.scope}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------ 05 pricing */}
+      <section id="pricing" className="scroll-mt-14 border-t border-rule">
+        <div className="mx-auto max-w-[1320px] px-4 py-20 sm:px-8 sm:py-24">
+          <SectionHead
+            index="05"
+            label="Ledger"
+            title={
+              <>
+                Pay per run. <span className="font-serif font-normal italic text-slate-ink">Or nothing.</span>
+              </>
+            }
+            note={`Hosted runs cost ${CREDITS_PER_RUN} credits and failed runs are refunded. Self-host with Ollama and it costs nothing at all.`}
+          />
+
+          <div className="mt-12 border-t border-rule-strong">
+            <div className="hidden grid-cols-12 border-b border-rule py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-slate-ink md:grid">
+              <span className="col-span-3">Pack</span>
+              <span className="col-span-3">Credits</span>
+              <span className="col-span-3">Runs</span>
+              <span className="col-span-3 text-right">Price</span>
+            </div>
+            <div className="grid grid-cols-12 items-center gap-y-1 border-b border-rule py-5">
+              <span className="col-span-6 text-[22px] font-medium tracking-[-0.02em] md:col-span-3">Self-hosted</span>
+              <span className="col-span-6 text-right font-mono text-[13px] text-slate-ink md:col-span-3 md:text-left">Unlimited</span>
+              <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">Your GPU, your rules</span>
+              <span className="tabular col-span-6 text-right text-[26px] font-medium tracking-[-0.03em] md:col-span-3">$0</span>
+            </div>
+            {CREDIT_PACKS.map((p) => (
+              <Link
+                key={p.id}
+                href="/pricing"
+                className="group grid grid-cols-12 items-center gap-y-1 border-b border-rule py-5 transition-colors hover:bg-stone"
+              >
+                <span className="col-span-6 flex items-center gap-3 text-[22px] font-medium tracking-[-0.02em] md:col-span-3">
+                  {p.name}
+                  {"popular" in p && p.popular && (
+                    <span className="border border-vermilion px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-vermilion">
+                      Most picked
+                    </span>
+                  )}
+                </span>
+                <span className="tabular col-span-6 text-right font-mono text-[13px] text-slate-ink md:col-span-3 md:text-left">
+                  {p.credits.toLocaleString("en-US")}
+                </span>
+                <span className="col-span-6 font-mono text-[13px] text-slate-ink md:col-span-3">{p.blurb}</span>
+                <span className="col-span-6 flex items-center justify-end gap-3 md:col-span-3">
+                  <span className="tabular text-[26px] font-medium tracking-[-0.03em]">${p.amount / 100}</span>
+                  <span className="text-slate-ink transition-transform group-hover:translate-x-0.5 group-hover:text-vermilion">
+                    <Arrow />
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ------------------------------------------------------------ CTA */}
+      <section className="border-t border-rule-strong bg-ink text-paper">
+        <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-8 px-4 py-16 sm:px-8 md:flex-row md:items-end">
+          <h2 className="max-w-3xl text-[clamp(2.2rem,5vw,4.2rem)] font-medium leading-[0.98] tracking-[-0.04em]">
+            Point it at a repo. <span className="font-serif font-normal italic text-vermilion">Review the PR.</span>
+          </h2>
+          <Link
+            href="/workspace"
+            className="flex h-12 shrink-0 items-center gap-3 border border-paper px-6 font-mono text-[11.5px] uppercase tracking-[0.12em] transition-colors hover:border-vermilion hover:bg-vermilion hover:text-cream"
+          >
+            Open the workspace <Arrow />
+          </Link>
+        </div>
+      </section>
+
+      <SiteFooter />
     </div>
   );
 }

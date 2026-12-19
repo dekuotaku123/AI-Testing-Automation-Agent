@@ -5,8 +5,8 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import StatusBadge, { isActiveStatus } from "@/components/custom/StatusBadge";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
+import PageHead, { Notice, Panel } from "@/components/custom/PageHead";
 import type { GeneratedTestFile, TestPlan, TestReview } from "@/db/schema";
 
 type RunDetail = {
@@ -54,7 +54,7 @@ export default function RunPage() {
     return () => clearInterval(t);
   }, [run, load]);
 
-  if (!run) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">Loading run…</div>;
+  if (!run) return <div className="mx-auto max-w-[1120px] px-4 py-16 font-mono text-[12px] text-slate-ink sm:px-8">Loading run…</div>;
 
   const files = run.files ?? [];
   const file = files[selected];
@@ -70,136 +70,157 @@ export default function RunPage() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl p-10">
-      {run.repo && (
-        <Link href={`/workspace/repo/${run.repo.id}`} className="text-sm text-muted-foreground hover:text-foreground">
-          ← {run.repo.fullName}
-        </Link>
-      )}
-
-      <div className="mt-4 flex items-center justify-between">
-        <h1 className="text-3xl font-black uppercase tracking-tight">Run #{run.id}</h1>
-        <StatusBadge status={run.status} />
-      </div>
-      <p className="mt-1 text-sm text-muted-foreground">Started {new Date(run.createdAt).toLocaleString()}</p>
+    <div className="mx-auto max-w-[1120px] px-4 py-12 sm:px-8 sm:py-16">
+      <PageHead
+        crumb={run.repo?.fullName ?? "Workspace"}
+        crumbHref={run.repo ? `/workspace/repo/${run.repo.id}` : "/workspace"}
+        title={
+          <>
+            Run <span className="font-serif font-normal italic text-vermilion">R-{String(run.id).padStart(4, "0")}</span>
+          </>
+        }
+        aside={<StatusBadge status={run.status} />}
+      >
+        <p className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-ink">
+          Started {new Date(run.createdAt).toLocaleString()} · {run.creditsUsed} credits
+        </p>
+      </PageHead>
 
       {/* Progress */}
-      <ol className="mt-6 flex flex-wrap gap-2">
+      <ol className="mt-10 grid grid-cols-2 border-l border-t border-rule-strong sm:grid-cols-5">
         {STEPS.map((s, i) => {
           const done = run.status === "completed" || (currentStep > -1 && i < currentStep);
           const active = i === currentStep && isActiveStatus(run.status);
           return (
             <li
               key={s.key}
-              className={`rounded-full border px-3 py-1 text-xs ${
-                done
-                  ? "border-brand bg-brand font-semibold text-primary-foreground"
-                  : active
-                    ? "border-brand/50 bg-brand/10 text-brand"
-                    : "border-border text-muted-foreground"
-              }`}
+              className={`relative border-b border-r border-rule-strong px-4 py-3 ${done ? "bg-ink text-paper" : active ? "bg-stone text-ink" : "text-slate-ink"} ${i === 4 ? "col-span-2 sm:col-span-1" : ""}`}
             >
-              {i + 1}. {s.label}
+              <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] opacity-70">
+                {String(i + 1).padStart(2, "0")}
+                {active && <span className="pulse-dot h-1.5 w-1.5 bg-vermilion" />}
+              </span>
+              <span className="mt-1 block text-[14px] font-medium">{s.label}</span>
+              {active && <span className="absolute inset-x-0 bottom-0 h-[2px] bg-vermilion" />}
             </li>
           );
         })}
       </ol>
 
-      {run.error && <p className="mt-6 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{run.error} Credits were refunded.</p>}
+      {run.error && <Notice tone="bad">{run.error} Credits were refunded.</Notice>}
 
       {run.summary && (
-        <Card className="mt-6 rounded-3xl border border-border bg-card p-6">
-          <p>{run.summary}</p>
-          {run.prUrl && (
-            <a href={run.prUrl} target="_blank">
-              <Button className="mt-2 w-fit">View pull request</Button>
-            </a>
-          )}
-        </Card>
+        <Panel label="Summary" className="mt-8">
+          <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-[15px] leading-relaxed text-ink">{run.summary}</p>
+            {run.prUrl && (
+              <a href={run.prUrl} target="_blank" className={buttonVariants({ className: "shrink-0" })}>
+                View pull request ↗
+              </a>
+            )}
+          </div>
+        </Panel>
       )}
 
-      {run.plan && (
-        <Card className="mt-6 rounded-3xl border border-border bg-card p-6">
-          <h2 className="text-lg font-bold">Test plan</h2>
-          <div className="grid gap-2 text-sm sm:grid-cols-3">
-            <div><span className="text-muted-foreground">Language:</span> {run.plan.language}</div>
-            <div><span className="text-muted-foreground">Framework:</span> {run.plan.framework}</div>
-            <div>
-              <span className="text-muted-foreground">Run with:</span> <code className="rounded bg-muted px-1">{run.plan.runCommand}</code>
+      <div className="mt-8 grid gap-8 lg:grid-cols-12">
+        {run.plan && (
+          <Panel label="Test plan" className={run.review ? "lg:col-span-7" : "lg:col-span-12"}>
+            <dl className="grid border-b border-rule sm:grid-cols-3">
+              {[
+                ["Language", run.plan.language],
+                ["Framework", run.plan.framework],
+                ["Run with", run.plan.runCommand],
+              ].map(([k, v], i) => (
+                <div key={k} className={`px-5 py-3 ${i > 0 ? "border-t border-rule sm:border-l sm:border-t-0" : ""}`}>
+                  <dt className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink">{k}</dt>
+                  <dd className="mt-1 break-words font-mono text-[13px] text-ink">{v}</dd>
+                </div>
+              ))}
+            </dl>
+            {run.plan.setupNotes && <p className="border-b border-rule px-5 py-3 text-[13.5px] text-slate-ink">Setup: {run.plan.setupNotes}</p>}
+            <ul>
+              {run.plan.targets.map((t, i) => (
+                <li key={t.path} className={`px-5 py-3 ${i > 0 ? "border-t border-rule" : ""}`}>
+                  <code className="break-all font-mono text-[12.5px] text-ink">{t.path}</code>
+                  <p className="text-[13.5px] text-slate-ink">{t.reason}</p>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        )}
+
+        {run.review && (
+          <Panel label="Review gate" className={run.plan ? "lg:col-span-5" : "lg:col-span-12"}>
+            <div className="flex items-end justify-between border-b border-rule px-5 py-5">
+              <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink">Self-review score</span>
+              <span className="tabular text-[44px] font-medium leading-none tracking-[-0.04em] text-ink">
+                {run.review.score}
+                <span className="text-[18px] text-slate-ink">/100</span>
+              </span>
             </div>
-          </div>
-          {run.plan.setupNotes && <p className="text-sm text-muted-foreground">Setup: {run.plan.setupNotes}</p>}
-          <ul className="mt-2 space-y-1 text-sm">
-            {run.plan.targets.map((t) => (
-              <li key={t.path}>
-                <code className="text-brand">{t.path}</code> <span className="text-muted-foreground">— {t.reason}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      {run.review && (
-        <Card className="mt-6 rounded-3xl border border-border bg-card p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">AI review</h2>
-            <span className="text-2xl font-bold text-brand">{run.review.score}/100</span>
-          </div>
-          <p className="text-sm text-muted-foreground">{run.review.coverageNotes}</p>
-          {run.review.issues.length > 0 && (
-            <>
-              <h3 className="mt-2 text-sm font-medium">Issues found and fixed</h3>
-              <ul className="list-disc pl-5 text-sm text-muted-foreground">
-                {run.review.issues.map((i, idx) => (
-                  <li key={idx}>{i}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </Card>
-      )}
+            <div className="mx-5 mt-4 h-[6px] border border-rule-strong">
+              <div className={`h-full ${run.review.score >= 80 ? "bg-forest" : "bg-vermilion"}`} style={{ width: `${run.review.score}%` }} />
+            </div>
+            <p className="px-5 pt-4 text-[14px] leading-relaxed text-slate-ink">{run.review.coverageNotes}</p>
+            {run.review.issues.length > 0 && (
+              <div className="px-5 pb-5 pt-4">
+                <h3 className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink">Issues found and fixed</h3>
+                <ul className="mt-2 space-y-1.5 text-[13.5px] text-ink">
+                  {run.review.issues.map((issue, idx) => (
+                    <li key={idx} className="flex gap-2">
+                      <span className="mt-[8px] h-1 w-1 shrink-0 bg-vermilion" />
+                      {issue}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </Panel>
+        )}
+      </div>
 
       {files.length > 0 && file && (
-        <Card className="mt-6 overflow-hidden rounded-3xl border border-border bg-card p-0">
-          <div className="flex flex-wrap gap-1 border-b bg-muted p-2">
+        <section className="mt-8 border border-[#3A3833] bg-[#161513] text-cream">
+          <div className="workbench-scroll flex overflow-x-auto border-b border-[#3A3833]">
             {files.map((f, i) => (
               <button
                 key={f.path}
                 onClick={() => setSelected(i)}
-                className={`rounded px-2 py-1 font-mono text-xs ${i === selected ? "bg-card shadow" : "text-muted-foreground hover:bg-card"}`}
+                className={`shrink-0 border-r border-[#3A3833] px-4 py-2.5 font-mono text-[11px] transition-colors ${
+                  i === selected ? "bg-[#1F1E1B] text-cream shadow-[inset_0_-2px_0_#E03E1A]" : "text-[#A39D92] hover:text-cream"
+                }`}
               >
                 {f.path.split("/").pop()}
               </button>
             ))}
           </div>
-          <div className="flex items-center justify-between px-4 pt-3">
-            <div>
-              <p className="font-mono text-sm">{file.path}</p>
-              <p className="text-xs text-muted-foreground">
-                Covers <code>{file.sourcePath}</code>: {file.description}
+          <div className="flex flex-col gap-3 border-b border-[#2F2D29] px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="min-w-0">
+              <p className="break-all font-mono text-[12.5px] text-cream">{file.path}</p>
+              <p className="text-[12.5px] text-[#A39D92]">
+                Covers <code className="font-mono">{file.sourcePath}</code>: {file.description}
               </p>
             </div>
-            <div className="flex gap-2">
-              <Button
-                size="sm"
-                variant="outline"
+            <div className="flex shrink-0 font-mono text-[10px] uppercase tracking-[0.12em]">
+              <button
                 onClick={async () => {
                   await navigator.clipboard.writeText(file.content);
                   setCopied(true);
                   setTimeout(() => setCopied(false), 1500);
                 }}
+                className="border border-[#3A3833] px-3 py-2 text-[#D6D0C4] hover:bg-[#1F1E1B]"
               >
                 {copied ? "Copied" : "Copy"}
-              </Button>
-              <Button size="sm" variant="outline" onClick={download}>
+              </button>
+              <button onClick={download} className="border border-l-0 border-[#3A3833] px-3 py-2 text-[#D6D0C4] hover:bg-[#1F1E1B]">
                 Download
-              </Button>
+              </button>
             </div>
           </div>
-          <pre className="m-4 max-h-[600px] overflow-auto rounded-lg border border-border bg-[#070905] p-4 font-mono text-xs leading-5 text-foreground">
+          <pre className="workbench-scroll max-h-[600px] overflow-auto p-4 font-mono text-[12px] leading-[1.65] text-[#E6E1D6]">
             <code>{file.content}</code>
           </pre>
-        </Card>
+        </section>
       )}
     </div>
   );

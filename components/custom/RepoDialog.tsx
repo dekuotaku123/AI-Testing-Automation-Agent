@@ -82,29 +82,29 @@ function RepoDialog({ onAdded }: { onAdded: () => void }) {
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger className={buttonVariants({ variant: "default" })}>Add Repository</DialogTrigger>
+      <DialogTrigger className={buttonVariants({ variant: "default" })}>Add repository</DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Repository</DialogTitle>
+          <DialogTitle>Add repository</DialogTitle>
           <DialogDescription>Pick a repository for the AI agent to analyze and write tests for.</DialogDescription>
         </DialogHeader>
         <div>
           <Input placeholder="Search repositories..." onChange={(e) => setSearchTerm(e.target.value)} />
-          <ul className="mt-3 max-h-64 overflow-y-auto rounded-lg border border-border">
+          <ul className="workbench-scroll mt-3 max-h-64 overflow-y-auto border border-rule-strong">
             {loading && <li className="p-3 text-sm text-muted-foreground">Loading repositories…</li>}
             {!loading && filtered.length === 0 && <li className="p-3 text-sm text-muted-foreground">No repositories found.</li>}
             {filtered.map((repo) => (
               <li
                 key={repo.id}
                 onClick={() => setSelectedRepo(repo)}
-                className={`cursor-pointer border-b border-border px-3 py-2 text-sm last:border-0 hover:bg-muted ${
-                  selectedRepo?.id === repo.id ? "bg-brand/10" : ""
+                className={`cursor-pointer border-b border-rule px-3 py-2 text-sm last:border-0 hover:bg-stone ${
+                  selectedRepo?.id === repo.id ? "bg-stone shadow-[inset_2px_0_0_#E03E1A]" : ""
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <strong>{repo.full_name}</strong>
-                  {repo.private_ && <span className="rounded bg-muted px-1.5 text-xs text-muted-foreground">private</span>}
-                  {repo.language && <span className="ml-auto text-xs text-muted-foreground">{repo.language}</span>}
+                  <strong className="font-medium">{repo.full_name}</strong>
+                  {repo.private_ && <span className="border border-rule px-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-ink">private</span>}
+                  {repo.language && <span className="ml-auto font-mono text-[10.5px] text-slate-ink">{repo.language}</span>}
                 </div>
                 <p className="truncate text-xs text-muted-foreground">{repo.description || "No description"}</p>
               </li>
@@ -115,7 +115,7 @@ function RepoDialog({ onAdded }: { onAdded: () => void }) {
         <DialogFooter className="flex justify-end gap-2">
           <DialogClose className={buttonVariants({ variant: "outline" })}>Cancel</DialogClose>
           <Button onClick={saveRepo} disabled={!selectedRepo || saving}>
-            {saving ? "Adding…" : "Add Repository"}
+            {saving ? "Adding…" : "Add repository"}
           </Button>
         </DialogFooter>
       </DialogContent>

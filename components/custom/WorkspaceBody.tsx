@@ -2,12 +2,11 @@
 
 import { UserDetailContext } from "@/context/UserDetailContext";
 import axios from "axios";
-import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useContext, useEffect, useState } from "react";
-import { Button } from "../ui/button";
-import { Card } from "../ui/card";
+import { Button, buttonVariants } from "../ui/button";
+import PageHead, { Notice, Panel } from "./PageHead";
 import EmptyWorkspace from "./EmptyWorkspace";
 import RepoDialog from "./RepoDialog";
 import StatusBadge from "./StatusBadge";
@@ -60,86 +59,106 @@ function WorkspaceBody() {
 
   return (
     <div>
-      <div className="flex items-center justify-between">
-        <h2 className="text-4xl font-black uppercase tracking-tight">Workspace</h2>
-        <h2 className="rounded-lg bg-brand/15 px-3 py-1 text-sm font-semibold text-brand">Remaining credits: {userDetail?.credits ?? "…"}</h2>
-      </div>
+      <PageHead
+        crumb="Workspace / Repositories"
+        title={
+          <>
+            Your <span className="font-serif font-normal italic text-vermilion">bench.</span>
+          </>
+        }
+        aside={
+          <div className="flex items-baseline gap-2 border border-rule-strong px-4 py-2.5">
+            <span className="tabular text-[26px] font-medium leading-none tracking-[-0.03em]">{userDetail?.credits ?? "…"}</span>
+            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-slate-ink">credits left</span>
+          </div>
+        }
+      />
 
-      {error && (
-        <p className="mt-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{ERRORS[error] ?? "Something went wrong."}</p>
-      )}
-      {purchased && (
-        <p className="mt-4 rounded-lg border border-brand/30 bg-brand/10 p-3 text-sm text-brand">
-          Payment received. Your credits will appear in a moment.
-        </p>
-      )}
+      {error && <Notice tone="bad">{ERRORS[error] ?? "Something went wrong."}</Notice>}
+      {purchased && <Notice tone="good">Payment received. Your credits will appear in a moment.</Notice>}
 
-      <Card className="mt-5 flex flex-row items-center justify-between gap-4 rounded-3xl border border-border bg-card p-5 ">
-        <div className="flex items-center gap-4">
-          <Image src={"/github.png"} alt="GitHub Logo" width={40} height={40} className="rounded-lg" />
-          <div>
-            <h2 className="text-lg font-bold tracking-tight text-foreground">
-              {connected ? "GitHub connected" : "Connect GitHub"}
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              {connected
-                ? "Add a repository, then let the agent write tests for it."
-                : "Grant access so the agent can read your code and open pull requests."}
-            </p>
+      <Panel label={connected ? "Source — GitHub · connected" : "Source — GitHub · not connected"} className="mt-8">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-4">
+            <span className={`h-2.5 w-2.5 shrink-0 ${connected ? "pulse-dot bg-forest" : "bg-vermilion"}`} />
+            <div>
+              <h2 className="text-[20px] font-medium tracking-[-0.02em] text-ink">
+                {connected ? "GitHub connected" : "Connect GitHub"}
+              </h2>
+              <p className="text-[14px] text-slate-ink">
+                {connected
+                  ? "Add a repository, then let the agent write tests for it."
+                  : "Grant access so the agent can read your code and open pull requests."}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            {connected ? (
+              <>
+                <a
+                  href="/api/github"
+                  className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-slate-ink underline-offset-4 hover:text-ink hover:underline"
+                >
+                  Reconnect
+                </a>
+                <RepoDialog onAdded={loadRepos} />
+              </>
+            ) : (
+              <Button onClick={() => (window.location.href = "/api/github")} disabled={!userDetail}>
+                Connect GitHub
+              </Button>
+            )}
           </div>
         </div>
-        <div className="flex gap-2">
-          {connected ? (
-            <>
-              <a href="/api/github" className="self-center text-xs text-muted-foreground underline">
-                Reconnect
-              </a>
-              <RepoDialog onAdded={loadRepos} />
-            </>
-          ) : (
-            <Button onClick={() => (window.location.href = "/api/github")} disabled={!userDetail}>
-              Set up
-            </Button>
-          )}
-        </div>
-      </Card>
+      </Panel>
 
-      <div className="mt-10">
+      <div className="mt-12">
+        <div className="flex items-center justify-between border-b border-rule-strong pb-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-slate-ink">
+          <span>Repositories</span>
+          <span className="tabular">{repos ? String(repos.length).padStart(2, "0") : "--"}</span>
+        </div>
         {repos === null ? (
-          <p className="text-sm text-muted-foreground">Loading repositories…</p>
+          <p className="py-6 font-mono text-[12px] text-slate-ink">Loading repositories…</p>
         ) : repos.length === 0 ? (
-          <Card className="rounded-3xl border border-border bg-card">
+          <div className="border-x border-b border-rule-strong">
             <EmptyWorkspace connected={connected} />
-          </Card>
+          </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            {repos.map((repo) => (
-              <Card key={repo.id} className="rounded-3xl border border-border bg-card p-5 hover:border-brand/40">
-                <div className="flex items-start justify-between gap-2">
-                  <Link href={`/workspace/repo/${repo.id}`} className="font-semibold hover:text-brand">
+          <ul>
+            {repos.map((repo, i) => (
+              <li
+                key={repo.id}
+                className="group grid gap-3 border-b border-rule py-5 transition-colors hover:bg-stone sm:grid-cols-12 sm:items-center sm:px-3"
+              >
+                <span className="hidden font-mono text-[11px] text-slate-ink sm:col-span-1 sm:block">{String(i + 1).padStart(2, "0")}</span>
+                <div className="min-w-0 sm:col-span-6">
+                  <Link href={`/workspace/repo/${repo.id}`} className="block truncate text-[19px] font-medium tracking-[-0.02em] text-ink hover:text-vermilion">
                     {repo.fullName}
                   </Link>
-                  {repo.language && <span className="text-xs text-muted-foreground">{repo.language}</span>}
+                  <p className="truncate text-[13.5px] text-slate-ink">{repo.description || "No description"}</p>
                 </div>
-                <p className="line-clamp-2 min-h-10 text-sm text-muted-foreground">{repo.description || "No description"}</p>
-                <div className="mt-2 flex items-center justify-between">
+                <div className="flex items-center gap-3 sm:col-span-3">
                   {repo.latestRun ? (
                     <StatusBadge status={repo.latestRun.status} />
                   ) : (
-                    <span className="text-xs text-muted-foreground">No runs yet</span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink">No runs yet</span>
                   )}
-                  <div className="flex items-center gap-3">
-                    <button onClick={() => removeRepo(repo.id)} className="text-xs text-muted-foreground hover:text-destructive">
-                      Remove
-                    </button>
-                    <Link href={`/workspace/repo/${repo.id}`}>
-                      <Button size="sm">Open</Button>
-                    </Link>
-                  </div>
+                  {repo.language && <span className="font-mono text-[10.5px] text-slate-ink">{repo.language}</span>}
                 </div>
-              </Card>
+                <div className="flex items-center gap-4 sm:col-span-2 sm:justify-end">
+                  <button
+                    onClick={() => removeRepo(repo.id)}
+                    className="font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink hover:text-vermilion"
+                  >
+                    Remove
+                  </button>
+                  <Link href={`/workspace/repo/${repo.id}`} className={buttonVariants({ size: "sm" })}>
+                    Open
+                  </Link>
+                </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </div>
     </div>
