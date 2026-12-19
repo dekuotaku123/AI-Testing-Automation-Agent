@@ -1,7 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { NonRetriableError } from "inngest";
-import { db, repos, testRuns, users, type GeneratedTestFile, type TestRunStatus } from "@/db";
-import { AgentRefusalError, generateTests, planTests, reviewTests } from "@/lib/agent/claude";
+import { db, repos, testRuns, users, type GeneratedTestFile, type TestReview, type TestRunStatus } from "@/db";
+import { AGENT_LIMITS, AgentRefusalError } from "@/lib/agent/llm";
+import { generateTests, planTests, reviewTests } from "@/lib/agent/prompts";
 import {
   commitFilesToNewBranch,
   getBranchSha,
@@ -16,8 +17,7 @@ import { inngest } from "./client";
 
 export const TEST_RUN_EVENT = "agent/test-run.requested";
 
-const MAX_TARGETS = 8;
-const BATCH_SIZE = 3;
+const { maxTargets: MAX_TARGETS, batchSize: BATCH_SIZE, maxFileBytes, maxCandidates } = AGENT_LIMITS;
 
 async function setStatus(runId: number, status: TestRunStatus, extra: Partial<typeof testRuns.$inferInsert> = {}) {
   await db.update(testRuns).set({ status, ...extra }).where(eq(testRuns.id, runId));
@@ -107,7 +107,7 @@ export const runTestAgent = inngest.createFunction(
         const branch = repo.defaultBranch || meta.default_branch;
         const baseSha = await getBranchSha(token, repo.fullName, branch);
         const { tree } = await getTree(token, repo.fullName, baseSha);
-        const scan = scanTree(tree);
+        const scan = scanTree(tree, maxFileBytes);
 
         if (scan.sourceFiles.length === 0) {
           throw new NonRetriableError("No supported source files were found in this repository.");
@@ -117,7 +117,7 @@ export const runTestAgent = inngest.createFunction(
         const plan = await planTests({
           repoName: repo.fullName,
           description: repo.description ?? meta.description,
-          sourceFiles: scan.sourceFiles.slice(0, 400),
+          sourceFiles: scan.sourceFiles.slice(0, maxCandidates),
           existingTests: scan.existingTests,
           manifests,
           maxTargets: MAX_TARGETS,
@@ -143,9 +143,11 @@ export const runTestAgent = inngest.createFunction(
         guard(async () => {
           const { repo, token } = await loadRunContext(runId);
           const targets = await readFiles(token, repo.fullName, baseSha, batches[i]);
-          const example = existingTests[0]
+          const found = existingTests[0]
             ? (await readFiles(token, repo.fullName, baseSha, [existingTests[0]]))[0] ?? null
             : null;
+          // Only use the example if it is short, so it doesn't crowd out the code under test.
+          const example = found && found.content.length <= 6000 ? found : null;
           return generateTests({ plan, targets, context: [], existingTestExample: example });
         }),
       );
@@ -157,17 +159,33 @@ export const runTestAgent = inngest.createFunction(
     }
 
     // 3. Self-review: a second pass checks every test against its source and fixes mistakes.
-    const reviewed = await step.run("review-and-fix", () =>
+    await step.run("mark-reviewing", () => setStatus(runId, "reviewing", { files: generated }));
+
+    // Review in the same small batches so each call fits the model's context window.
+    const reviewedBatches: { files: GeneratedTestFile[]; review: TestReview }[] = [];
+    for (let i = 0; i < generated.length; i += BATCH_SIZE) {
+      const tests = generated.slice(i, i + BATCH_SIZE);
+      const result = await step.run(`review-batch-${i / BATCH_SIZE + 1}`, () =>
+        guard(async () => {
+          const { repo, token } = await loadRunContext(runId);
+          const sources = await readFiles(token, repo.fullName, baseSha, [...new Set(tests.map((t) => t.sourcePath))]);
+          return reviewTests({ plan, sources, tests });
+        }),
+      );
+      reviewedBatches.push(result);
+    }
+
+    const reviewed = await step.run("finalize-review", () =>
       guard(async () => {
         const { repo, token } = await loadRunContext(runId);
-        await setStatus(runId, "reviewing", { files: generated });
-        const sources = await readFiles(
-          token,
-          repo.fullName,
-          baseSha,
-          [...new Set(generated.map((g) => g.sourcePath))],
-        );
-        const { review, files } = await reviewTests({ plan, sources, tests: generated });
+        const files = reviewedBatches.flatMap((b) => b.files);
+        const review: TestReview = {
+          score: Math.round(
+            reviewedBatches.reduce((sum, b) => sum + b.review.score * b.files.length, 0) / Math.max(1, files.length),
+          ),
+          issues: reviewedBatches.flatMap((b) => b.review.issues),
+          coverageNotes: reviewedBatches.map((b) => b.review.coverageNotes).filter(Boolean).join(" "),
+        };
 
         // Make sure we never overwrite a file that already exists in the repo.
         const { tree } = await getTree(token, repo.fullName, baseSha);

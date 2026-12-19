@@ -20,7 +20,6 @@ const IGNORED_DIRS = [
 
 const TEST_PATTERN = /(^|\/)(__tests__|tests?|spec)\/|\.(test|spec)\.[a-z]+$|_test\.(go|py)$|(^|\/)test_[^/]+\.py$/i;
 
-const MAX_FILE_BYTES = 60_000;
 
 export type RepoScan = {
   sourceFiles: { path: string; size: number }[];
@@ -28,7 +27,7 @@ export type RepoScan = {
   manifests: string[];
 };
 
-export function scanTree(tree: TreeEntry[]): RepoScan {
+export function scanTree(tree: TreeEntry[], maxFileBytes = 60_000): RepoScan {
   const blobs = tree.filter((e) => e.type === "blob");
   const notIgnored = blobs.filter(
     (e) => !IGNORED_DIRS.some((d) => e.path.startsWith(d) || e.path.includes(`/${d}`)),
@@ -40,7 +39,7 @@ export function scanTree(tree: TreeEntry[]): RepoScan {
     .filter((e) => SOURCE_EXTENSIONS.some((ext) => e.path.endsWith(ext)))
     .filter((e) => !TEST_PATTERN.test(e.path))
     .filter((e) => !e.path.endsWith(".d.ts") && !/\.config\.[a-z]+$/.test(e.path))
-    .filter((e) => (e.size ?? 0) > 0 && (e.size ?? 0) <= MAX_FILE_BYTES)
+    .filter((e) => (e.size ?? 0) > 0 && (e.size ?? 0) <= maxFileBytes)
     .map((e) => ({ path: e.path, size: e.size ?? 0 }));
 
   const manifests = notIgnored
