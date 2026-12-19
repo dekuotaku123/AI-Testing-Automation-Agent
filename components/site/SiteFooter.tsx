@@ -73,7 +73,7 @@ export default function SiteFooter() {
           <span>© {new Date().getFullYear()} AI Testing Agent</span>
           <span>Open source · MIT</span>
           <span className="flex items-center gap-2">
-            Next.js · Inngest · Ollama
+            Next.js · Inngest · Gemini
           </span>
         </div>
       </div>

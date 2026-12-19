@@ -44,13 +44,10 @@ export async function GET() {
   const user = await getCurrentDbUser();
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
 
-  const userRepos = await db
-    .select()
-    .from(repos)
-    .where(eq(repos.userId, String(user.id)))
-    .orderBy(desc(repos.id));
-
-  const runs = await db
+  // Independent queries: run them in parallel (each is a full round trip to the database).
+  const [userRepos, runs] = await Promise.all([
+    db.select().from(repos).where(eq(repos.userId, String(user.id))).orderBy(desc(repos.id)),
+    db
     .select({
       id: testRuns.id,
       repoId: testRuns.repoId,
@@ -59,7 +56,8 @@ export async function GET() {
     })
     .from(testRuns)
     .where(eq(testRuns.userId, String(user.id)))
-    .orderBy(desc(testRuns.id));
+    .orderBy(desc(testRuns.id)),
+  ]);
 
   const latest = new Map<number, (typeof runs)[number]>();
   for (const r of runs) if (!latest.has(r.repoId)) latest.set(r.repoId, r);

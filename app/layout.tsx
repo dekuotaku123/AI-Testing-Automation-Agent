@@ -28,7 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           {themeScript}
         </Script>
         <div className="paper-grain" aria-hidden />
-        <Provider>{children}</Provider>
+        <Provider clerkEnabled={isClerkConfigured}>{children}</Provider>
       </body>
     </html>
   );

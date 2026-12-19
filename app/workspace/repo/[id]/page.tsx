@@ -32,12 +32,16 @@ export default function RepoPage() {
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const [repoList, runList] = await Promise.all([
-      axios.get("/api/user-repo"),
-      axios.get(`/api/test-runs?repoId=${id}`),
-    ]);
-    setRepo(repoList.data.find((r: Repo) => String(r.id) === id) ?? null);
-    setRuns(runList.data);
+    try {
+      const [repoList, runList] = await Promise.all([
+        axios.get("/api/user-repo"),
+        axios.get(`/api/test-runs?repoId=${id}`),
+      ]);
+      setRepo(repoList.data.find((r: Repo) => String(r.id) === id) ?? null);
+      setRuns(runList.data);
+    } catch {
+      // A poll can briefly fail (e.g. a 401 while Clerk refreshes the session): keep what is shown, the next poll retries.
+    }
   }, [id]);
 
   useEffect(() => {

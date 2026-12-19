@@ -40,8 +40,12 @@ export default function RunPage() {
   const [copied, setCopied] = useState(false);
 
   const load = useCallback(async () => {
-    const res = await axios.get(`/api/test-runs/${id}`);
-    setRun(res.data);
+    try {
+      const res = await axios.get(`/api/test-runs/${id}`);
+      setRun(res.data);
+    } catch {
+      // A poll can briefly fail (e.g. a 401 while Clerk refreshes the session): keep what is shown, the next poll retries.
+    }
   }, [id]);
 
   useEffect(() => {
@@ -49,7 +53,8 @@ export default function RunPage() {
   }, [load]);
 
   useEffect(() => {
-    if (!run || !isActiveStatus(run.status)) return;
+    // Poll while the run is active, and keep retrying if the first load failed.
+    if (run && !isActiveStatus(run.status)) return;
     const t = setInterval(load, 3000);
     return () => clearInterval(t);
   }, [run, load]);

@@ -1,10 +1,11 @@
 import type { z } from "zod";
-import type { AskOptions } from "./llm-types";
+import { isAiEnabled, AI_DISABLED_MESSAGE } from "@/lib/ai-switch";
+import { AiDisabledError, type AskOptions } from "./llm-types";
 import { askAnthropic } from "./providers/anthropic";
 import { askOllama } from "./providers/ollama";
 import { askOpenAICompatible } from "./providers/openai-compatible";
 
-export { AgentRefusalError } from "./llm-types";
+export { AgentRefusalError, AiDisabledError } from "./llm-types";
 
 /**
  * Which LLM backend the agent uses:
@@ -24,7 +25,9 @@ export const AGENT_LIMITS = {
   maxCandidates: isLocal ? 150 : 400,
 };
 
-export function ask<S extends z.ZodType>(opts: AskOptions<S>): Promise<z.infer<S>> {
+export async function ask<S extends z.ZodType>(opts: AskOptions<S>): Promise<z.infer<S>> {
+  // The admin's switch is checked before every request, so turning it off also stops runs already in progress.
+  if (!(await isAiEnabled())) throw new AiDisabledError(AI_DISABLED_MESSAGE);
   switch (PROVIDER) {
     case "anthropic":
       return askAnthropic(opts);

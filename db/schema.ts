@@ -13,6 +13,8 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   name: text("name"),
   email: text("email").notNull().unique(),
+  // Clerk's user id, so requests can find the user from the session token without calling Clerk's API.
+  clerkId: text("clerk_id").unique(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   credits: integer("credits").default(1000).notNull(),
   // GitHub OAuth token, stored server-side so background jobs can use it.
@@ -102,3 +104,14 @@ export type NewUser = typeof users.$inferInsert;
 export type Repo = typeof repos.$inferSelect;
 export type NewRepo = typeof repos.$inferInsert;
 export type TestRun = typeof testRuns.$inferSelect;
+
+/** Site-wide settings the admin controls. Always a single row with id = 1. */
+export const appSettings = pgTable("app_settings", {
+  id: integer("id").primaryKey().default(1),
+  // Master switch for every call to the AI provider. Off until an admin turns it on.
+  aiEnabled: boolean("ai_enabled").default(false).notNull(),
+  updatedBy: text("updated_by"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export type AppSettings = typeof appSettings.$inferSelect;

@@ -17,7 +17,7 @@ export default function WorkspaceHeader() {
 
   return (
     <SiteHeader
-      links={LINKS}
+      links={userDetail?.isAdmin ? [...LINKS, { href: "/admin", label: "Admin" }] : LINKS}
       right={
         <>
           {userDetail && (

@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db, repos, testRuns, users } from "@/db";
+import { AI_DISABLED_MESSAGE, isAiEnabled } from "@/lib/ai-switch";
 import { getCurrentDbUser } from "@/lib/auth-user";
 import { CREDITS_PER_RUN } from "@/lib/credits";
 import { inngest } from "@/lib/inngest/client";
@@ -12,6 +13,10 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });
   if (!user.githubToken) {
     return NextResponse.json({ error: "Connect GitHub before running the agent." }, { status: 400 });
+  }
+
+  if (!(await isAiEnabled())) {
+    return NextResponse.json({ error: AI_DISABLED_MESSAGE }, { status: 503 });
   }
 
   const body = await req.json().catch(() => ({}));

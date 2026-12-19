@@ -35,8 +35,13 @@ function WorkspaceBody() {
   const connected = !!userDetail?.githubConnected;
 
   const loadRepos = useCallback(async () => {
-    const result = await axios.get("/api/user-repo");
-    setRepos(result.data);
+    try {
+      const result = await axios.get("/api/user-repo");
+      setRepos(result.data);
+    } catch {
+      // Keep the current list; an empty list on a first-load failure beats a stuck "Loading…".
+      setRepos((prev) => prev ?? []);
+    }
   }, []);
 
   useEffect(() => {
@@ -53,7 +58,11 @@ function WorkspaceBody() {
 
   const removeRepo = async (id: number) => {
     if (!confirm("Remove this repository and its run history from the workspace?")) return;
-    await axios.delete(`/api/user-repo?id=${id}`);
+    try {
+      await axios.delete(`/api/user-repo?id=${id}`);
+    } catch {
+      alert("Could not remove the repository. Try again.");
+    }
     loadRepos();
   };
 

@@ -56,7 +56,7 @@ export default function SiteHeader({
             <>
               <span className="hidden items-center gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-slate-ink lg:flex">
                 <span className="pulse-dot h-1.5 w-1.5 bg-forest" />
-                Model: Qwen3.5 · Local
+                Model: Gemini 3.5 Flash-Lite
               </span>
               <ThemeToggle className="hidden sm:flex" />
               <Link

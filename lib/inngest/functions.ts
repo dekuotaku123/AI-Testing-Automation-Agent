@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { NonRetriableError } from "inngest";
 import { db, repos, testRuns, users, type GeneratedTestFile, type TestReview, type TestRunStatus } from "@/db";
-import { AGENT_LIMITS, AgentRefusalError } from "@/lib/agent/llm";
+import { AGENT_LIMITS, AgentRefusalError, AiDisabledError } from "@/lib/agent/llm";
 import { generateTests, planTests, reviewTests } from "@/lib/agent/prompts";
 import {
   commitFilesToNewBranch,
@@ -46,12 +46,20 @@ async function guard<T>(fn: () => Promise<T>): Promise<T> {
   try {
     return await fn();
   } catch (err) {
-    if (err instanceof AgentRefusalError) throw new NonRetriableError(err.message);
+    if (err instanceof AgentRefusalError || err instanceof AiDisabledError) throw new NonRetriableError(err.message);
     if (err instanceof GitHubError && [401, 403, 404, 422].includes(err.status)) {
       throw new NonRetriableError(err.message);
     }
     throw err;
   }
+}
+
+/** Turns Inngest's transport errors (raw JSON about dropped connections) into a sentence for the run page. */
+function readableError(message: string) {
+  if (/error performing request|ECONNREFUSED|connection (was )?(forcibly )?(closed|refused)/i.test(message)) {
+    return "The background job lost its connection to the app server (it was restarted or stopped). Run the agent again.";
+  }
+  return message;
 }
 
 function avoidCollision(path: string, taken: Set<string>) {
@@ -82,7 +90,7 @@ export const runTestAgent = inngest.createFunction(
       const [run] = await db.select().from(testRuns).where(eq(testRuns.id, runId));
       if (!run || run.status === "failed" || run.status === "completed") return;
       await setStatus(runId, "failed", {
-        error: error.message.slice(0, 1000),
+        error: readableError(error.message).slice(0, 1000),
         completedAt: new Date(),
         creditsUsed: 0,
       });

@@ -11,6 +11,9 @@ export type AskOptions<S extends z.ZodType> = {
 /** The model declined the request; retrying will not help. */
 export class AgentRefusalError extends Error {}
 
+/** The admin has switched AI requests off; retrying will not help until it is switched back on. */
+export class AiDisabledError extends Error {}
+
 /** Pulls a JSON value out of model text that may be wrapped in ``` fences or prose. */
 export function extractJson(text: string): unknown {
   const cleaned = text

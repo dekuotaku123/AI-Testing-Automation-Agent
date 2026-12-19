@@ -102,9 +102,9 @@ function RepoDialog({ onAdded }: { onAdded: () => void }) {
                 }`}
               >
                 <div className="flex items-center gap-2">
-                  <strong className="font-medium">{repo.full_name}</strong>
-                  {repo.private_ && <span className="border border-rule px-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-ink">private</span>}
-                  {repo.language && <span className="ml-auto font-mono text-[10.5px] text-slate-ink">{repo.language}</span>}
+                  <strong className="min-w-0 truncate font-medium">{repo.full_name}</strong>
+                  {repo.private_ && <span className="shrink-0 border border-rule px-1.5 font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-ink">private</span>}
+                  {repo.language && <span className="ml-auto shrink-0 font-mono text-[10.5px] text-slate-ink">{repo.language}</span>}
                 </div>
                 <p className="truncate text-xs text-muted-foreground">{repo.description || "No description"}</p>
               </li>

@@ -13,7 +13,7 @@ const SPECS = [
   { v: "1", k: "Commit per run" },
   { v: "0", k: "Files overwritten" },
   { v: String(CREDITS_PER_RUN), k: "Credits per run" },
-  { v: "$0", k: "With a local model" },
+  { v: "~2", k: "Minutes per run" },
 ];
 
 const CONNECTORS = [
@@ -24,8 +24,8 @@ const CONNECTORS = [
   { name: "JUnit 5", kind: "Runner", scope: "Java" },
   { name: "RSpec", kind: "Runner", scope: "Ruby" },
   { name: "GitHub", kind: "Source", scope: "OAuth · repo" },
-  { name: "Ollama", kind: "Model host", scope: "Local · free" },
-  { name: "Qwen 3.5", kind: "Model", scope: "Default" },
+  { name: "Gemini", kind: "Model", scope: "Default · API" },
+  { name: "Ollama", kind: "Model host", scope: "Self-host · free" },
   { name: "Claude", kind: "Model", scope: "Optional API" },
   { name: "Inngest", kind: "Orchestration", scope: "Durable steps" },
   { name: "Neon", kind: "Database", scope: "Postgres" },
@@ -65,8 +65,8 @@ export default function Home() {
 
             <p className="mt-8 max-w-[34rem] text-[17px] leading-[1.6] text-slate-ink">
               Connect a GitHub repository. The agent reads it, finds the code with no tests, writes them in your
-              framework, reviews its own work, and opens a single pull request. It runs free on Qwen&nbsp;3.5 through
-              Ollama.
+              framework, reviews its own work, and opens a single pull request. Powered by Google&rsquo;s
+              Gemini&nbsp;3.5 Flash-Lite, a full run takes about two minutes.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-3">
@@ -89,7 +89,7 @@ export default function Home() {
             </div>
 
             <ul className="mt-12 grid border-y border-rule sm:grid-cols-3">
-              {["Never overwrites files", "Refunds failed runs", "Runs on local Qwen 3.5"].map((t, i) => (
+              {["Never overwrites files", "Refunds failed runs", "Powered by Gemini"].map((t, i) => (
                 <li
                   key={t}
                   className={`flex items-center gap-2.5 py-3 font-mono text-[10.5px] uppercase tracking-[0.12em] text-ink sm:px-4 ${
@@ -239,8 +239,8 @@ export default function Home() {
               <h3 className="mt-3 text-[24px] font-medium tracking-[-0.02em]">One variable to switch.</h3>
               <div className="mt-6 border border-rule-strong font-mono text-[12px]">
                 {[
-                  ["ollama", "qwen3.5:4b", "Default · free · local"],
-                  ["openai-compatible", "any /v1 endpoint", "LM Studio, vLLM, OpenRouter"],
+                  ["openai-compatible", "gemini-3.5-flash-lite", "Default · Gemini API, or any /v1 endpoint"],
+                  ["ollama", "qwen3.5:4b", "Self-host · free · local"],
                   ["anthropic", "Claude", "Paid API key"],
                 ].map(([p, m, n], i) => (
                   <div key={p} className={`grid grid-cols-[1fr_auto] gap-3 px-4 py-3 ${i > 0 ? "border-t border-rule" : ""} ${i === 0 ? "bg-stone" : ""}`}>
